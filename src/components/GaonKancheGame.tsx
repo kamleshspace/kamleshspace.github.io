@@ -462,12 +462,14 @@ function KancheArena3D({
   onHitMarble,
   onMissShot,
   roundResetKey,
+  isTouchMode,
 }: {
   answeredMap: Record<string, boolean>;
   activeQuestionId: string | null;
   onHitMarble: (skill: KancheSkill) => void;
   onMissShot: () => void;
   roundResetKey: number;
+  isTouchMode: boolean;
 }) {
   const strikerRef = useRef<THREE.Mesh>(null);
   const targetRefs = useRef<(THREE.Mesh | null)[]>([]);
@@ -477,6 +479,8 @@ function KancheArena3D({
   const strikerVel = useRef(new THREE.Vector3(0, 0, 0));
   const isShooting = useRef(false);
   const hitThisShot = useRef(false);
+  const activePointerIsTouch = useRef(false);
+  const touchShotActive = useRef(false);
 
   const [isAiming, setIsAiming] = useState(false);
   const [aimVector, setAimVector] = useState<[number, number, number] | null>(null);
@@ -519,19 +523,99 @@ function KancheArena3D({
     strikerVel.current.set(0, 0, 0);
     isShooting.current = false;
     hitThisShot.current = false;
+    touchShotActive.current = false;
+  };
+
+  /**
+   * Touch-only smart aim-assist: points straight from Striker toward the finger/tap point
+   * and gently locks onto the nearest unanswered Kanche along the path so mobile users
+   * connect crisply on the very first shot.
+   */
+  const computeTouchAimVector = (point: THREE.Vector3): [number, number, number] => {
+    const start = strikerPos.current;
+    // If finger pulled behind striker line, flip forward like a slingshot; otherwise aim directly where finger points
+    const rawDir =
+      point.z >= start.z - 0.15
+        ? new THREE.Vector3(start.x - point.x, 0, -Math.max(1.2, Math.abs(start.z - point.z) + 1.0))
+        : new THREE.Vector3(point.x - start.x, 0, point.z - start.z);
+    rawDir.y = 0;
+    if (rawDir.lengthSq() < 0.01) rawDir.set(0, 0, -1);
+    rawDir.normalize();
+
+    let bestTarget: THREE.Vector3 | null = null;
+    let bestScore = Infinity;
+
+    for (let i = 0; i < KANCHE_SKILLS.length; i++) {
+      const sk = KANCHE_SKILLS[i];
+      if (answeredMap[sk.id] !== undefined) continue;
+      const tPos = targetsState.current[i].pos;
+      const toTarget = new THREE.Vector3(tPos.x - start.x, 0, tPos.z - start.z);
+      const proj = toTarget.dot(rawDir);
+      if (proj <= 0.3) continue;
+
+      const closestOnRay = new THREE.Vector3()
+        .copy(start)
+        .addScaledVector(rawDir, proj);
+      const rayDist = Math.hypot(tPos.x - closestOnRay.x, tPos.z - closestOnRay.z);
+      const tapDist = Math.hypot(tPos.x - point.x, tPos.z - point.z);
+
+      if (tapDist < 1.2 || rayDist < 0.78) {
+        const score = Math.min(tapDist, rayDist * 1.15);
+        if (score < bestScore) {
+          bestScore = score;
+          bestTarget = tPos;
+        }
+      }
+    }
+
+    const finalDir = bestTarget
+      ? new THREE.Vector3(bestTarget.x - start.x, 0, bestTarget.z - start.z).normalize()
+      : rawDir;
+    const speed = 11.8;
+    return [finalDir.x * speed, 0, finalDir.z * speed];
+  };
+
+  const launchDirectShotToTarget = (idx: number, isTouchInput: boolean) => {
+    if (isShooting.current || activeQuestionId) return;
+    const dir = new THREE.Vector3().subVectors(
+      targetsState.current[idx].pos,
+      strikerPos.current
+    );
+    dir.y = 0;
+    dir.normalize().multiplyScalar(isTouchInput ? 12.2 : 8.6);
+    gameAudio.marbleShoot();
+    strikerVel.current.copy(dir);
+    isShooting.current = true;
+    hitThisShot.current = false;
+    touchShotActive.current = isTouchInput;
+    setIsAiming(false);
+    setAimVector(null);
   };
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     if (isShooting.current || activeQuestionId) return;
     e.stopPropagation();
+    const isTouch = e.pointerType === "touch" || isTouchMode;
+    activePointerIsTouch.current = isTouch;
     dragStartRef.current.copy(e.point);
     setIsAiming(true);
-    setAimVector([0, 0, -2.5]);
+
+    if (isTouch) {
+      setAimVector(computeTouchAimVector(e.point));
+    } else {
+      setAimVector([0, 0, -2.5]);
+    }
   };
 
   const handlePointerMove = (e: ThreeEvent<PointerEvent>) => {
     if (!isAiming || isShooting.current) return;
     e.stopPropagation();
+
+    if (activePointerIsTouch.current || e.pointerType === "touch") {
+      setAimVector(computeTouchAimVector(e.point));
+      return;
+    }
+
     const pull = new THREE.Vector3().subVectors(dragStartRef.current, e.point);
     pull.y = 0;
     if (pull.z > 0.35) pull.z = -Math.abs(pull.z);
@@ -554,6 +638,7 @@ function KancheArena3D({
     strikerVel.current.set(aimVector[0], 0, aimVector[2]);
     isShooting.current = true;
     hitThisShot.current = false;
+    touchShotActive.current = activePointerIsTouch.current;
     setIsAiming(false);
     setAimVector(null);
   };
@@ -564,7 +649,7 @@ function KancheArena3D({
 
     if (isShooting.current) {
       strikerPos.current.addScaledVector(strikerVel.current, dt);
-      strikerVel.current.multiplyScalar(0.962);
+      strikerVel.current.multiplyScalar(touchShotActive.current ? 0.986 : 0.962);
 
       if (Math.abs(strikerPos.current.x) > 3.15) {
         strikerPos.current.x = Math.sign(strikerPos.current.x) * 3.15;
@@ -580,7 +665,7 @@ function KancheArena3D({
         const tgt = targetsState.current[i];
         const diff = new THREE.Vector3().subVectors(tgt.pos, strikerPos.current);
         const dist = diff.length();
-        const hitDist = radius * 2.15;
+        const hitDist = touchShotActive.current ? radius * 2.55 : radius * 2.15;
 
         if (dist < hitDist && dist > 0.001) {
           const normal = diff.normalize();
@@ -703,25 +788,36 @@ function KancheArena3D({
               />
             </mesh>
 
+            {/* Touch-Only Generous One-Tap Hit Zone ("Thappa") */}
+            {isTouchMode && !isDone && (
+              <mesh
+                position={[skill.initPos[0], 0.28, skill.initPos[2]]}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  launchDirectShotToTarget(idx, true);
+                }}
+              >
+                <sphereGeometry args={[0.64, 12, 12]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+            )}
+
             <mesh
               ref={(el) => {
                 targetRefs.current[idx] = el;
               }}
               position={skill.initPos}
               castShadow
+              onPointerDown={(e) => {
+                if (e.pointerType !== "touch" && !isTouchMode) return;
+                if (isShooting.current || activeQuestionId || isDone) return;
+                e.stopPropagation();
+                launchDirectShotToTarget(idx, true);
+              }}
               onClick={(e) => {
                 if (isShooting.current || activeQuestionId || isDone) return;
                 e.stopPropagation();
-                const dir = new THREE.Vector3().subVectors(
-                  targetsState.current[idx].pos,
-                  strikerPos.current
-                );
-                dir.y = 0;
-                dir.normalize().multiplyScalar(8.6);
-                gameAudio.marbleShoot();
-                strikerVel.current.copy(dir);
-                isShooting.current = true;
-                hitThisShot.current = false;
+                launchDirectShotToTarget(idx, isTouchMode);
               }}
             >
               <sphereGeometry args={[0.29, 32, 32]} />
@@ -774,8 +870,10 @@ export function GaonKancheGame() {
     isCorrect: boolean;
     skill: KancheSkill;
   } | null>(null);
-  const [statusNote, setStatusNote] = useState<string>(
-    "KS Striker ko peeche drag karke (ya Kanche par tap karke) goal ki tarah shot maaro!"
+  const [statusNote, setStatusNote] = useState<string>(() =>
+    getDevicePerfProfile().isTouch
+      ? "Touch Mode: Kisi bhi Kanche par seedha Tap (Thappa) maaro ya drag karke chhodo!"
+      : "KS Striker ko peeche drag karke (ya Kanche par tap karke) goal ki tarah shot maaro!"
   );
   const [roundResetKey, setRoundResetKey] = useState(1);
 
@@ -936,6 +1034,7 @@ export function GaonKancheGame() {
             <KancheArena3D
               answeredMap={answeredMap}
               activeQuestionId={activeSkill?.id ?? (answerFeedback ? "feedback" : null)}
+              isTouchMode={perf.isTouch}
               onHitMarble={(sk) => {
                 setShowHintInModal(false);
                 setActiveSkill(sk);
