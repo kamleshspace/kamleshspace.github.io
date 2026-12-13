@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronLeft,
@@ -22,6 +22,7 @@ import {
 } from "../data/portfolioData";
 import { usePortfolioContent } from "../hooks/usePortfolioContent";
 import { Tilt3DCard } from "./Tilt3DCard";
+import { prewarmVideoChunk } from "../utils/mediaPrewarm";
 
 type FilterTab = "all" | "motion" | "branding" | "uiux";
 type ViewMode = "grid" | "list";
@@ -101,6 +102,30 @@ export function ProjectsShowcase() {
   const activeVideo: MotionVideoProject | null =
     activeVideoIndex !== null ? motionVideos[activeVideoIndex] : null;
 
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          motionVideos.slice(0, 2).forEach((v) => prewarmVideoChunk(v.src));
+          io.disconnect();
+        }
+      },
+      { rootMargin: "400px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [motionVideos]);
+
+  useEffect(() => {
+    if (activeVideoIndex === null) return;
+    const nextVid = motionVideos[activeVideoIndex + 1];
+    if (nextVid) prewarmVideoChunk(nextVid.src, true);
+  }, [activeVideoIndex, motionVideos]);
+
   const viewportWidthClass =
     kitViewport === "mobile"
       ? "max-w-[390px]"
@@ -109,7 +134,7 @@ export function ProjectsShowcase() {
       : "max-w-full";
 
   return (
-    <section id="projects" className="section-shell">
+    <section ref={sectionRef} id="projects" className="section-shell">
       {/* Header + Filter Bar */}
       <div className="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-3">
@@ -242,83 +267,89 @@ export function ProjectsShowcase() {
               }
             >
               {motionVideos.map((vid, idx) => (
-                <Tilt3DCard
+                <div
                   key={vid.id}
-                  maxTilt={6}
-                  onClick={() => setActiveVideoIndex(idx)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setActiveVideoIndex(idx);
-                    }
-                  }}
-                  className={`glass-panel glass-panel-hover group cursor-pointer overflow-hidden rounded-3xl p-4 ${
-                    viewMode === "list"
-                      ? "flex flex-col sm:flex-row sm:items-center gap-5"
-                      : "flex flex-col gap-4"
-                  }`}
+                  onPointerEnter={() => prewarmVideoChunk(vid.src, true)}
+                  onPointerDown={() => prewarmVideoChunk(vid.src, true)}
+                  className="h-full"
                 >
-                  <div
-                    style={{ transform: "translateZ(20px)" }}
-                    className={`relative overflow-hidden rounded-2xl border border-white/10 bg-black ${
+                  <Tilt3DCard
+                    maxTilt={6}
+                    onClick={() => setActiveVideoIndex(idx)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setActiveVideoIndex(idx);
+                      }
+                    }}
+                    className={`glass-panel glass-panel-hover group cursor-pointer overflow-hidden rounded-3xl p-4 ${
                       viewMode === "list"
-                        ? "aspect-video w-full sm:w-64 shrink-0"
-                        : "aspect-video w-full"
+                        ? "flex flex-col sm:flex-row sm:items-center gap-5"
+                        : "flex flex-col gap-4"
                     }`}
                   >
-                    <video
-                      src={vid.src}
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                      onMouseEnter={(e) => {
-                        e.currentTarget.play().catch(() => {});
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.pause();
-                        e.currentTarget.currentTime = 0;
-                      }}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                    <div className="keep-white pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 transition group-hover:bg-black/15">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-purple-600/80 text-white shadow-lg backdrop-blur-sm transition group-hover:scale-110">
-                        <Play className="h-4 w-4 fill-current ml-0.5" />
-                      </span>
-                    </div>
-                  </div>
-
-                  <div
-                    style={{ transform: "translateZ(12px)" }}
-                    className="flex flex-1 flex-col justify-between gap-2"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
-                        <span>{vid.category}</span>
-                        <span className="text-slate-400">0{idx + 1}</span>
-                      </div>
-                      <h4 className="mt-1 font-display text-base sm:text-lg font-bold text-white group-hover:text-purple-200 transition">
-                        {vid.title}
-                      </h4>
-                      <p className="mt-1 text-xs sm:text-sm text-slate-300/90 line-clamp-2">
-                        {vid.description}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {vid.tools.map((t) => (
-                        <span
-                          key={t}
-                          className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-medium text-slate-300"
-                        >
-                          {t}
+                    <div
+                      style={{ transform: "translateZ(20px)" }}
+                      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-black ${
+                        viewMode === "list"
+                          ? "aspect-video w-full sm:w-64 shrink-0"
+                          : "aspect-video w-full"
+                      }`}
+                    >
+                      <video
+                        src={vid.src}
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        onMouseEnter={(e) => {
+                          e.currentTarget.play().catch(() => {});
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.pause();
+                          e.currentTarget.currentTime = 0;
+                        }}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      <div className="keep-white pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 transition group-hover:bg-black/15">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-purple-600/80 text-white shadow-lg backdrop-blur-sm transition group-hover:scale-110">
+                          <Play className="h-4 w-4 fill-current ml-0.5" />
                         </span>
-                      ))}
+                      </div>
                     </div>
-                  </div>
-                </Tilt3DCard>
+
+                    <div
+                      style={{ transform: "translateZ(12px)" }}
+                      className="flex flex-1 flex-col justify-between gap-2"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+                          <span>{vid.category}</span>
+                          <span className="text-slate-400">0{idx + 1}</span>
+                        </div>
+                        <h4 className="mt-1 font-display text-base sm:text-lg font-bold text-white group-hover:text-purple-200 transition">
+                          {vid.title}
+                        </h4>
+                        <p className="mt-1 text-xs sm:text-sm text-slate-300/90 line-clamp-2">
+                          {vid.description}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {vid.tools.map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-medium text-slate-300"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </Tilt3DCard>
+                </div>
               ))}
             </div>
           </div>
@@ -401,6 +432,7 @@ export function ProjectsShowcase() {
                 controls
                 autoPlay
                 playsInline
+                preload="auto"
                 onEnded={() => {
                   if (activeVideoIndex < motionVideos.length - 1) {
                     setActiveVideoIndex(activeVideoIndex + 1);

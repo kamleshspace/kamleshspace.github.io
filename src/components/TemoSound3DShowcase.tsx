@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { type TemoSoundChapter } from "../data/portfolioData";
 import { usePortfolioContent } from "../hooks/usePortfolioContent";
+import { prewarmVideoChunk } from "../utils/mediaPrewarm";
 
 export function TemoSound3DShowcase() {
   const { temosoundChapters } = usePortfolioContent();
@@ -39,7 +40,11 @@ export function TemoSound3DShowcase() {
 
   useEffect(() => {
     setSelectedGalleryImg(null);
-  }, [activeIndex]);
+    const cur = temosoundChapters[activeIndex];
+    if (cur?.mediaType === "video") prewarmVideoChunk(cur.mediaSrc, true);
+    const next = temosoundChapters[activeIndex + 1];
+    if (next?.mediaType === "video") prewarmVideoChunk(next.mediaSrc);
+  }, [activeIndex, temosoundChapters]);
 
   // Responsive Auto-Present: image slides advance in 3.5s; video slides autoplay & advance on end (stops cleanly at end!)
   useEffect(() => {
@@ -209,7 +214,7 @@ export function TemoSound3DShowcase() {
                     autoPlay={autoPlay}
                     muted={autoPlay}
                     playsInline
-                    preload="metadata"
+                    preload="auto"
                     onEnded={() => {
                       if (!autoPlay) return;
                       if (activeIndex < temosoundChapters.length - 1) {
