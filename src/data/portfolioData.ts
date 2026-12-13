@@ -138,7 +138,7 @@ export const WHAT_I_DO: WhatIDoItem[] = [
       "Visual scripting, storyboarding, and structured motion pacing",
       "Clean editing—trimming, sequencing, and syncing visuals for digital platforms",
     ],
-    tags: ["AI Motion", "Storyboarding", "Video Editing", "CGI Reels"],
+    tags: ["AI Motion", "Storyboarding", "Video Editing", "Visual Pacing"],
   },
   {
     id: "ui-mockups",
@@ -152,7 +152,7 @@ export const WHAT_I_DO: WhatIDoItem[] = [
       "Multi-theme design systems (Dark Cards, Light Glass, Interactive Prototypes)",
       "Campaign mockups and early-stage creative content for product launches",
     ],
-    tags: ["UI/UX Mockups", "HTML/CSS Kits", "3D Web UI", "Campaigns"],
+    tags: ["UI/UX Mockups", "3D Web UI", "Campaigns"],
   },
 ];
 
@@ -429,7 +429,7 @@ export const INTERACTIVE_KITS: InteractiveKitProject[] = [
       "Complete component library: gauges, waveforms, toggles, cards & pill nav",
       "Designed with 8-pt spacing grid & Plus Jakarta Sans typography",
     ],
-    tools: ["Mobile UI/UX", "Design System", "Dual Theme", "HTML/CSS Kit"],
+    tools: ["Mobile UI/UX", "Design System", "Dual Theme"],
     htmlSrc: "./assets/kits/temosound-app-ui.html",
     accentGradient: "from-teal-300 via-cyan-400 to-orange-300",
     previewBadge: "12 Screens · 2 Themes",
@@ -448,7 +448,7 @@ export const INTERACTIVE_KITS: InteractiveKitProject[] = [
       "Interactive 3D tilt feature cards & live temperature bar simulation",
       "Responsive layout engineered with Orbitron, Fredoka & Poppins",
     ],
-    tools: ["Web UI/UX", "Three.js Concept", "Glassmorphism", "Motion Web"],
+    tools: ["Web UI/UX", "Glassmorphism", "Motion Web"],
     htmlSrc: "./assets/kits/temosound-web-3d.html",
     accentGradient: "from-orange-400 via-pink-500 to-cyan-400",
     previewBadge: "Live 3D Web Concept",
