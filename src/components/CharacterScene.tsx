@@ -1,16 +1,45 @@
-import { Component, type ErrorInfo, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  Component,
+  type ErrorInfo,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Float, Lightformer, OrbitControls, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { OWNER } from "../data/portfolioData";
 import { StudioKS3DRoom, type StudioFocusId } from "./StudioKS3DRoom";
 import { CreativeTransformationBackdrop3D } from "./CreativeTransformation3D";
+import { getDevicePerfProfile } from "../utils/deviceTier";
 
 // Reuse parsed models & textures across component mounts and refreshes
 THREE.Cache.enabled = true;
+
+let standingAssetsWarmed = false;
+function warmUpStandingAssets() {
+  if (standingAssetsWarmed || typeof window === "undefined") return;
+  standingAssetsWarmed = true;
+  const urls = [
+    "./assets/models/waving-motion.glb",
+    "./assets/models/stretching-motion.glb",
+    "./assets/models/standing-color.jpg",
+    "./assets/models/standing-normal.png",
+    "./assets/models/standing-orm.jpg",
+  ];
+  const kick = () => {
+    urls.forEach((u) => {
+      fetch(u).catch(() => {});
+    });
+  };
+  const win = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+  if (win.requestIdleCallback) win.requestIdleCallback(kick);
+  else window.setTimeout(kick, 250);
+}
 
 class CanvasErrorBoundary extends Component<
   { children: ReactNode; fallback: ReactNode },
@@ -26,7 +55,7 @@ class CanvasErrorBoundary extends Component<
   }
 }
 
-function useElementInView(ref: React.RefObject<HTMLElement | null>) {
+function useElementInView(ref: React.RefObject<HTMLElement | null>, rootMargin = "80px") {
   const [inView, setInView] = useState(true);
   useEffect(() => {
     const el = ref.current;
@@ -35,17 +64,17 @@ function useElementInView(ref: React.RefObject<HTMLElement | null>) {
       (entries) => {
         setInView(entries[0]?.isIntersecting ?? true);
       },
-      { rootMargin: "200px" }
+      { rootMargin }
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [ref]);
+  }, [ref, rootMargin]);
   return inView;
 }
 
 function useHasEnteredViewport(
   ref: React.RefObject<HTMLElement | null>,
-  rootMargin = "550px"
+  rootMargin = "1400px"
 ) {
   const [entered, setEntered] = useState(false);
   useEffect(() => {
@@ -70,10 +99,16 @@ function useHasEnteredViewport(
   return entered;
 }
 
-function StudioLighting() {
+function StudioLighting({
+  envRes = 128,
+  enableShadows = false,
+}: {
+  envRes?: number;
+  enableShadows?: boolean;
+}) {
   return (
     <>
-      <Environment resolution={256}>
+      <Environment resolution={envRes}>
         <group rotation={[-Math.PI / 3, 0, 1]}>
           <Lightformer
             form="rect"
@@ -107,7 +142,12 @@ function StudioLighting() {
       </Environment>
 
       <ambientLight intensity={1.15} color="#f8f7ff" />
-      <directionalLight position={[2.5, 4.5, 4.5]} intensity={2.1} color="#ffffff" castShadow />
+      <directionalLight
+        position={[2.5, 4.5, 4.5]}
+        intensity={2.1}
+        color="#ffffff"
+        castShadow={enableShadows}
+      />
       <directionalLight position={[-3, 2, 3]} intensity={1.1} color="#e9d5ff" />
       <pointLight position={[2.5, 1, 3]} intensity={1.4} color="#38bdf8" />
       <spotLight position={[0, 4.5, -3.5]} intensity={2.0} angle={0.65} penumbra={0.9} color="#c481ff" />
@@ -132,11 +172,13 @@ const PORTRAIT_FALLBACK = (
    ============================================================================ */
 function SeatedDeskModel({
   retryNonce,
+  dragYawRef,
   onLoaded,
   onProgress,
   onFailed,
 }: {
   retryNonce: number;
+  dragYawRef?: React.MutableRefObject<number>;
   onLoaded?: () => void;
   onProgress?: (pct: number) => void;
   onFailed?: () => void;
@@ -193,6 +235,7 @@ function SeatedDeskModel({
           setModel(root);
           onProgressRef.current?.(100);
           onLoadedRef.current?.();
+          warmUpStandingAssets();
         },
         (xhr) => {
           if (disposed) return;
@@ -203,7 +246,7 @@ function SeatedDeskModel({
         () => {
           if (disposed) return;
           if (attempt < 3) {
-            const delay = 900 * (attempt + 1);
+            const delay = 800 * (attempt + 1);
             retryTimer = window.setTimeout(() => attemptLoad(attempt + 1), delay);
           } else {
             onProgressRef.current?.(100);
@@ -225,10 +268,11 @@ function SeatedDeskModel({
   useFrame(() => {
     if (!rootRef.current) return;
     const baseYaw = -Math.PI / 2 + 0.32;
+    const dragOffset = dragYawRef ? dragYawRef.current : 0;
     rootRef.current.rotation.y = THREE.MathUtils.lerp(
       rootRef.current.rotation.y,
-      baseYaw + pointer.x * 0.22,
-      0.06
+      baseYaw + dragOffset + pointer.x * 0.22,
+      0.08
     );
     const scaleFactor = viewport.width < 4.5 ? 0.88 : 1;
     rootRef.current.scale.setScalar(
@@ -247,14 +291,39 @@ export function SeatedDeskScene({
   onProgress?: (pct: number) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const inView = useElementInView(containerRef);
+  const inView = useElementInView(containerRef, "60px");
+  const perf = useMemo(() => getDevicePerfProfile(), []);
   const [heroLoaded, setHeroLoaded] = useState(false);
   const [heroPct, setHeroPct] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
+  const dragYawRef = useRef(0);
+  const isDraggingRef = useRef(false);
+  const lastXRef = useRef(0);
 
   return (
-    <div ref={containerRef} className="relative h-[340px] w-full sm:h-[460px] lg:h-[550px] 2xl:h-[620px]">
+    <div
+      ref={containerRef}
+      style={{ touchAction: "pan-y" }}
+      onPointerDown={(e) => {
+        if (!perf.isTouch) return;
+        isDraggingRef.current = true;
+        lastXRef.current = e.clientX;
+      }}
+      onPointerMove={(e) => {
+        if (!isDraggingRef.current) return;
+        const dx = e.clientX - lastXRef.current;
+        lastXRef.current = e.clientX;
+        dragYawRef.current += dx * 0.014;
+      }}
+      onPointerUp={() => {
+        isDraggingRef.current = false;
+      }}
+      onPointerCancel={() => {
+        isDraggingRef.current = false;
+      }}
+      className="relative h-[340px] w-full sm:h-[460px] lg:h-[550px] 2xl:h-[620px]"
+    >
       <div
         className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-tr from-violet-600/30 via-purple-400/20 to-cyan-400/25 blur-3xl sm:h-96 sm:w-96"
         aria-hidden="true"
@@ -262,7 +331,7 @@ export function SeatedDeskScene({
 
       {!heroLoaded && !loadFailed && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-6 text-center">
-          <div className="h-14 w-14 rounded-full border-2 border-purple-400/30 border-t-cyan-400 animate-spin" />
+          <div className="h-12 w-12 rounded-full border-2 border-purple-400/30 border-t-cyan-400 animate-spin" />
           <span className="surface-pill rounded-full px-3.5 py-1 text-[11px] font-semibold backdrop-blur-md">
             Loading 3D Desk{heroPct > 0 ? ` (${Math.round(heroPct)}%)` : "..."}
           </span>
@@ -289,12 +358,12 @@ export function SeatedDeskScene({
       {!loadFailed && (
         <CanvasErrorBoundary fallback={PORTRAIT_FALLBACK}>
           <Canvas
-            shadows
+            shadows={perf.enableShadows}
             frameloop={inView ? "always" : "never"}
-            dpr={[1, 1.75]}
+            dpr={perf.dpr}
             camera={{ position: [0, 0.2, 4.45], fov: 36 }}
             gl={{
-              antialias: true,
+              antialias: perf.tier !== "lite",
               alpha: true,
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 1.15,
@@ -302,11 +371,19 @@ export function SeatedDeskScene({
             }}
             className="h-full w-full cursor-grab active:cursor-grabbing"
           >
-            <StudioLighting />
-            <Sparkles count={24} scale={[4, 3.5, 3]} size={2} speed={0.35} opacity={0.45} color="#c481ff" />
+            <StudioLighting envRes={perf.envRes} enableShadows={perf.enableShadows} />
+            <Sparkles
+              count={Math.max(5, Math.round(22 * perf.sparkleFactor))}
+              scale={[4, 3.5, 3]}
+              size={2}
+              speed={0.35}
+              opacity={0.45}
+              color="#c481ff"
+            />
             <Float speed={1.15} rotationIntensity={0.03} floatIntensity={0.09}>
               <SeatedDeskModel
                 retryNonce={retryNonce}
+                dragYawRef={perf.isTouch ? dragYawRef : undefined}
                 onLoaded={() => {
                   setHeroLoaded(true);
                   onLoaded?.();
@@ -318,8 +395,23 @@ export function SeatedDeskScene({
                 onFailed={() => setLoadFailed(true)}
               />
             </Float>
-            <ContactShadows position={[0, -1.1, 0]} opacity={0.55} scale={5.5} blur={2.4} far={3} color="#05030a" />
-            <OrbitControls enableZoom={false} enablePan={false} minPolarAngle={Math.PI / 3.2} maxPolarAngle={Math.PI / 1.85} />
+            <ContactShadows
+              frames={1}
+              position={[0, -1.1, 0]}
+              opacity={0.55}
+              scale={5.5}
+              blur={2.4}
+              far={3}
+              color="#05030a"
+            />
+            {!perf.isTouch && (
+              <OrbitControls
+                enableZoom={false}
+                enablePan={false}
+                minPolarAngle={Math.PI / 3.2}
+                maxPolarAngle={Math.PI / 1.85}
+              />
+            )}
           </Canvas>
         </CanvasErrorBoundary>
       )}
@@ -377,13 +469,13 @@ function RiggedStandingCharacter({
     const texLoader = new THREE.TextureLoader();
     const colorMap = texLoader.load("./assets/models/standing-color.jpg");
     colorMap.colorSpace = THREE.SRGBColorSpace;
-    colorMap.flipY = true;
+    colorMap.flipY = false;
 
     const normalMap = texLoader.load("./assets/models/standing-normal.png");
-    normalMap.flipY = true;
+    normalMap.flipY = false;
 
     const ormMap = texLoader.load("./assets/models/standing-orm.jpg");
-    ormMap.flipY = true;
+    ormMap.flipY = false;
 
     const pbrMat = new THREE.MeshStandardMaterial({
       map: colorMap,
@@ -398,18 +490,20 @@ function RiggedStandingCharacter({
       side: THREE.FrontSide,
     });
 
-    const fbxPath =
+    const glbPath =
       mode === "wave"
-        ? "./assets/models/waving-motion.fbx"
-        : "./assets/models/stretching-motion.fbx";
+        ? "./assets/models/waving-motion.glb"
+        : "./assets/models/stretching-motion.glb";
 
-    const loader = new FBXLoader();
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
 
     const attemptLoad = (attempt: number) => {
       loader.load(
-        fbxPath,
-        (fbx) => {
+        glbPath,
+        (gltf) => {
           if (disposed) return;
+          const charRoot = gltf.scene;
 
           let leftShoulder: THREE.Bone | null = null;
           let rightShoulder: THREE.Bone | null = null;
@@ -417,13 +511,13 @@ function RiggedStandingCharacter({
           let footBone: THREE.Bone | null = null;
 
           // Normalize initial scale from mesh geometry
-          const rawBox = new THREE.Box3().setFromObject(fbx);
+          const rawBox = new THREE.Box3().setFromObject(charRoot);
           const rawSize = new THREE.Vector3();
           rawBox.getSize(rawSize);
           const normScale = 2.05 / Math.max(rawSize.y, 0.001);
-          fbx.scale.setScalar(normScale);
+          charRoot.scale.setScalar(normScale);
 
-          fbx.traverse((obj) => {
+          charRoot.traverse((obj) => {
             if ((obj as THREE.Mesh).isMesh) {
               const mesh = obj as THREE.Mesh;
               mesh.castShadow = true;
@@ -450,15 +544,17 @@ function RiggedStandingCharacter({
             }
           });
 
-          const mixer = new THREE.AnimationMixer(fbx);
+          const mixer = new THREE.AnimationMixer(charRoot);
           mixerRef.current = mixer;
 
-          if (fbx.animations.length > 0) {
-            const rawClip = fbx.animations[0];
-            // CRITICAL FIX: Strip .position and .scale tracks from Mixamo FBX
-            // so Hips root-motion never lifts the character above the camera!
+          if (gltf.animations.length > 0) {
+            const rawClip = gltf.animations[0];
+            // Strip root-motion position/translation/scale tracks so Hips never lifts the character
             const rotOnlyTracks = rawClip.tracks.filter(
-              (tr) => !tr.name.endsWith(".scale") && !tr.name.endsWith(".position")
+              (tr) =>
+                !tr.name.endsWith(".scale") &&
+                !tr.name.endsWith(".position") &&
+                !tr.name.endsWith(".translation")
             );
             const cleanClip = new THREE.AnimationClip(mode, rawClip.duration, rotOnlyTracks);
             clipDurationRef.current = Math.max(rawClip.duration, 0.5);
@@ -469,8 +565,8 @@ function RiggedStandingCharacter({
           }
 
           // Ground feet flush on the 3D Studio floor surface (y = -1.16)
-          fbx.updateMatrixWorld(true);
-          const finalBox = new THREE.Box3().setFromObject(fbx);
+          charRoot.updateMatrixWorld(true);
+          const finalBox = new THREE.Box3().setFromObject(charRoot);
           const finalCenter = new THREE.Vector3();
           finalBox.getCenter(finalCenter);
 
@@ -478,13 +574,13 @@ function RiggedStandingCharacter({
             const fPos = new THREE.Vector3();
             (footBone as THREE.Bone).getWorldPosition(fPos);
             // Ankle bone sits ~0.09 above sneaker sole
-            fbx.position.set(-finalCenter.x, -1.16 - (fPos.y - 0.09), -finalCenter.z);
+            charRoot.position.set(-finalCenter.x, -1.16 - (fPos.y - 0.09), -finalCenter.z);
           } else {
-            fbx.position.set(-finalCenter.x, -1.16 - finalBox.min.y, -finalCenter.z);
+            charRoot.position.set(-finalCenter.x, -1.16 - finalBox.min.y, -finalCenter.z);
           }
 
           // Compute exact forward yaw so face & chest point straight toward camera (+Z)
-          fbx.updateMatrixWorld(true);
+          charRoot.updateMatrixWorld(true);
           if (leftShoulder && rightShoulder) {
             const lPos = new THREE.Vector3();
             const rPos = new THREE.Vector3();
@@ -494,7 +590,7 @@ function RiggedStandingCharacter({
             autoYawRef.current = Math.atan2(shoulderVec.z, shoulderVec.x);
           }
 
-          setModel(fbx);
+          setModel(charRoot);
           onProgressRef.current?.(100);
           onLoadedRef.current?.();
         },
@@ -529,14 +625,15 @@ function RiggedStandingCharacter({
     };
   }, [mode, retryNonce]);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
     mixerRef.current?.update(dt);
 
-    // Sync stretch animation loop phase (0..1) for CreativeTransformationBackdrop3D
-    if (phaseRef && actionRef.current) {
+    // Sync stretch animation loop phase (0..1) for CreativeTransformationBackdrop3D + fallback clock
+    if (phaseRef) {
       const dur = clipDurationRef.current;
-      const normalized = ((actionRef.current.time % dur) + dur) % dur / dur;
+      const rawTime = actionRef.current ? actionRef.current.time : clock.getElapsedTime();
+      const normalized = ((rawTime % dur) + dur) % dur / dur;
       phaseRef.current = normalized;
       const isClean = normalized >= 0.46 && normalized <= 0.91;
       if (onPhaseStateChange && isClean !== lastCleanStateRef.current) {
@@ -612,8 +709,9 @@ export function MotionCharacterScene({
   badgeText?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const inView = useElementInView(containerRef);
-  const hasEntered = useHasEnteredViewport(containerRef, "600px");
+  const inView = useElementInView(containerRef, "60px");
+  const hasEntered = useHasEnteredViewport(containerRef, "1600px");
+  const perf = useMemo(() => getDevicePerfProfile(), []);
   const [helloPulse, setHelloPulse] = useState(0);
   const [isCleanLayoutPhase, setIsCleanLayoutPhase] = useState(false);
   const [activeFocus, setActiveFocus] = useState<StudioFocusId>(null);
@@ -705,15 +803,15 @@ export function MotionCharacterScene({
       <CanvasErrorBoundary fallback={PORTRAIT_FALLBACK}>
         {hasEntered ? (
           <Canvas
-            shadows
+            shadows={perf.enableShadows}
             frameloop={inView ? "always" : "never"}
-            dpr={[1, 1.5]}
+            dpr={perf.dpr}
             camera={{
               position: [0, isWaveOffice ? 0.28 : 0.16, isWaveOffice ? 4.85 : 5.1],
               fov: isWaveOffice ? 42 : 39,
             }}
             gl={{
-              antialias: true,
+              antialias: perf.tier !== "lite",
               alpha: true,
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 1.15,
@@ -721,7 +819,7 @@ export function MotionCharacterScene({
             }}
             className="relative z-10 h-full w-full cursor-grab active:cursor-grabbing"
           >
-            <StudioLighting />
+            <StudioLighting envRes={perf.envRes} enableShadows={perf.enableShadows} />
             {isWaveOffice ? (
               <>
                 <StudioCameraController activeFocus={activeFocus} />
@@ -744,6 +842,7 @@ export function MotionCharacterScene({
               />
             </group>
             <ContactShadows
+              frames={1}
               position={[0, -1.155, isWaveOffice ? 0.45 : 0.25]}
               opacity={0.55}
               scale={5}

@@ -4,6 +4,7 @@ import { Environment, Lightformer, Sparkles } from "@react-three/drei";
 import { Droplets, RotateCcw, Sparkles as SparkleIcon, Waves } from "lucide-react";
 import * as THREE from "three";
 import { TECH_STACK_TOOLS } from "../data/portfolioData";
+import { getDevicePerfProfile } from "../utils/deviceTier";
 
 export type JetZone = "left" | "center" | "right" | "all";
 
@@ -368,6 +369,7 @@ function WaterTankCluster({
 
 export function TechStack3D() {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const perf = useMemo(() => getDevicePerfProfile(), []);
   const [inView, setInView] = useState(true);
   const [jetPulse, setJetPulse] = useState<JetPulse | null>(null);
   const [activeSkill, setActiveSkill] = useState(TECH_STACK_TOOLS[0]);
@@ -431,12 +433,16 @@ export function TechStack3D() {
 
         <Canvas
           frameloop={inView ? "always" : "never"}
-          dpr={[1, 1.5]}
+          dpr={perf.dpr}
           camera={{ position: [0, 0, 7.6], fov: 42 }}
-          gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping }}
+          gl={{
+            antialias: perf.tier !== "lite",
+            alpha: true,
+            toneMapping: THREE.ACESFilmicToneMapping,
+          }}
           className="h-full w-full cursor-pointer touch-pan-y"
         >
-          <Environment resolution={128}>
+          <Environment resolution={perf.envRes}>
             <Lightformer form="rect" intensity={2.3} color="#ffffff" scale={[8, 5, 1]} position={[0, 5, 5]} />
             <Lightformer form="rect" intensity={1.9} color="#38bdf8" scale={[6, 4, 1]} position={[-5, 0, 4]} />
             <Lightformer form="rect" intensity={1.8} color="#c481ff" scale={[6, 4, 1]} position={[5, 0, 4]} />

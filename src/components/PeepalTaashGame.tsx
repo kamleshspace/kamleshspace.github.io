@@ -17,6 +17,7 @@ import {
 import * as THREE from "three";
 import { OWNER } from "../data/portfolioData";
 import { gameAudio } from "../utils/gameAudio";
+import { getDevicePerfProfile } from "../utils/deviceTier";
 
 interface SkillPairMeta {
   pairId: string;
@@ -404,6 +405,9 @@ function buildSymbolicDeck(): TaashCard[] {
 }
 
 export function PeepalTaashGame() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const perf = useMemo(() => getDevicePerfProfile(), []);
+  const [inView, setInView] = useState(true);
   const [cards, setCards] = useState<TaashCard[]>(() => buildSymbolicDeck());
   const [flippedIds, setFlippedIds] = useState<string[]>([]);
   const [matchedPairs, setMatchedPairs] = useState<string[]>([]);
@@ -417,6 +421,17 @@ export function PeepalTaashGame() {
   const isWon = matchedPairs.length === SKILL_PAIRS.length;
   const isLost = !isWon && movesLeft <= 0 && !isBusy;
   const isFinished = isWon || isLost;
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
+      { rootMargin: "100px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     if (isWon) gameAudio.win();
@@ -500,10 +515,17 @@ export function PeepalTaashGame() {
   return (
     <div className="space-y-5">
       {/* 3D Village Peepal Tree + Bright Daytime Sky Stage */}
-      <div className="keep-white relative overflow-hidden rounded-[28px] border-2 border-amber-700/50 bg-[#38bdf8] p-4 sm:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.4)]">
+      <div
+        ref={stageRef}
+        className="keep-white relative overflow-hidden rounded-[28px] border-2 border-amber-700/50 bg-[#38bdf8] p-4 sm:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.4)]"
+      >
         {/* Live 3D Daytime Sky, Sun Reflection, Peepal Gatta & Village Backdrop */}
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <Canvas dpr={[1, 1.3]} camera={{ position: [0, 0.6, 4.4], fov: 48 }}>
+          <Canvas
+            frameloop={inView ? "always" : "never"}
+            dpr={perf.dpr}
+            camera={{ position: [0, 0.6, 4.4], fov: 48 }}
+          >
             <PeepalVillageBackdrop3D />
           </Canvas>
           <div className="absolute inset-0 bg-gradient-to-b from-sky-200/10 via-transparent to-amber-950/35" />

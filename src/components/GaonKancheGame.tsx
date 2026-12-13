@@ -12,6 +12,7 @@ import {
 import * as THREE from "three";
 import { OWNER } from "../data/portfolioData";
 import { gameAudio } from "../utils/gameAudio";
+import { getDevicePerfProfile } from "../utils/deviceTier";
 
 interface KancheSkill {
   id: string;
@@ -763,6 +764,9 @@ function KancheArena3D({
 }
 
 export function GaonKancheGame() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const perf = useMemo(() => getDevicePerfProfile(), []);
+  const [inView, setInView] = useState(true);
   const [answeredMap, setAnsweredMap] = useState<Record<string, boolean>>({});
   const [activeSkill, setActiveSkill] = useState<KancheSkill | null>(null);
   const [showHintInModal, setShowHintInModal] = useState(false);
@@ -774,6 +778,17 @@ export function GaonKancheGame() {
     "KS Striker ko peeche drag karke (ya Kanche par tap karke) goal ki tarah shot maaro!"
   );
   const [roundResetKey, setRoundResetKey] = useState(1);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
+      { rootMargin: "100px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const answeredCount = Object.keys(answeredMap).length;
   const correctCount = Object.values(answeredMap).filter(Boolean).length;
@@ -883,17 +898,21 @@ export function GaonKancheGame() {
         </div>
 
         {/* 3D Village Courtyard & Houses Canvas */}
-        <div className="relative h-[360px] sm:h-[420px] w-full">
+        <div ref={stageRef} className="relative h-[360px] sm:h-[420px] w-full">
           <Canvas
-            shadows
-            dpr={[1, 1.5]}
+            shadows={perf.enableShadows}
+            frameloop={inView ? "always" : "never"}
+            dpr={perf.dpr}
             camera={{ position: [0, 3.2, 5.55], fov: 46 }}
-            gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
+            gl={{
+              antialias: perf.tier !== "lite",
+              toneMapping: THREE.ACESFilmicToneMapping,
+            }}
             className="h-full w-full cursor-crosshair touch-none"
           >
             <color attach="background" args={["#7c2d12"]} />
             <fog attach="fog" args={["#9a3412", 10, 22]} />
-            <Environment resolution={128}>
+            <Environment resolution={perf.envRes}>
               <Lightformer form="rect" intensity={2.4} color="#fffbeb" scale={[8, 6, 1]} position={[0, 6, 2]} />
               <Lightformer form="rect" intensity={1.5} color="#fde68a" scale={[5, 4, 1]} position={[-4, 3, 2]} />
             </Environment>
@@ -902,10 +921,17 @@ export function GaonKancheGame() {
               position={[3.5, 6.5, 3]}
               intensity={2.2}
               color="#fef3c7"
-              castShadow
+              castShadow={perf.enableShadows}
             />
-            <Sparkles count={24} scale={[7, 2.5, 6]} size={1.7} speed={0.25} opacity={0.38} color="#fde68a" />
-            <ContactShadows position={[0, 0.01, -0.3]} opacity={0.45} scale={9} blur={1.8} />
+            <Sparkles
+              count={Math.max(5, Math.round(22 * perf.sparkleFactor))}
+              scale={[7, 2.5, 6]}
+              size={1.7}
+              speed={0.25}
+              opacity={0.38}
+              color="#fde68a"
+            />
+            <ContactShadows frames={1} position={[0, 0.01, -0.3]} opacity={0.45} scale={9} blur={1.8} />
 
             <KancheArena3D
               answeredMap={answeredMap}

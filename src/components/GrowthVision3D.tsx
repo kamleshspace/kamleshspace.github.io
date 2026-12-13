@@ -5,6 +5,7 @@ import { Compass, Flame, RotateCw, Sparkles as SparkleIcon, User } from "lucide-
 import * as THREE from "three";
 import { OWNER } from "../data/portfolioData";
 import { Tilt3DCard } from "./Tilt3DCard";
+import { getDevicePerfProfile } from "../utils/deviceTier";
 
 type CoinViewMode = "auto" | "logo" | "portrait";
 
@@ -222,6 +223,7 @@ function DualFaceKSMedallion({
 
 export function GrowthVision3D() {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const perf = useMemo(() => getDevicePerfProfile(), []);
   const [inView, setInView] = useState(true);
   const [spinBoost, setSpinBoost] = useState(0);
   const [viewMode, setViewMode] = useState<CoinViewMode>("auto");
@@ -295,12 +297,17 @@ export function GrowthVision3D() {
             />
             <Canvas
               frameloop={inView ? "always" : "never"}
-              dpr={[1, 1.5]}
+              dpr={perf.dpr}
               camera={{ position: [0, 0, 5.4], fov: 40 }}
-              gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping }}
+              gl={{
+                antialias: perf.tier !== "lite",
+                alpha: true,
+                toneMapping: THREE.ACESFilmicToneMapping,
+              }}
+              style={{ touchAction: "pan-y" }}
               className="h-full w-full"
             >
-              <Environment resolution={128}>
+              <Environment resolution={perf.envRes}>
                 <Lightformer form="rect" intensity={2.4} color="#ffffff" scale={[7, 5, 1]} position={[0, 5, 4]} />
                 <Lightformer form="rect" intensity={1.8} color="#f59e0b" scale={[5, 4, 1]} position={[-4, 1, 3]} />
                 <Lightformer form="rect" intensity={1.6} color="#c481ff" scale={[5, 4, 1]} position={[4, -1, 3]} />
@@ -308,9 +315,15 @@ export function GrowthVision3D() {
               <ambientLight intensity={1.05} />
               <pointLight position={[3, 3, 4]} intensity={1.9} color="#f59e0b" />
               <pointLight position={[-3, -2, 3]} intensity={1.5} color="#38bdf8" />
-              <Sparkles count={24} scale={[4.5, 4.5, 3]} size={1.8} speed={0.45} color="#fbbf24" />
+              <Sparkles
+                count={Math.max(5, Math.round(22 * perf.sparkleFactor))}
+                scale={[4.5, 4.5, 3]}
+                size={1.8}
+                speed={0.45}
+                color="#fbbf24"
+              />
               <DualFaceKSMedallion spinBoost={spinBoost} viewMode={viewMode} />
-              <OrbitControls enableZoom={false} enablePan={false} />
+              {!perf.isTouch && <OrbitControls enableZoom={false} enablePan={false} />}
             </Canvas>
 
             {/* Quick Face Switcher (Auto Spin / KS Logo / Portrait) */}

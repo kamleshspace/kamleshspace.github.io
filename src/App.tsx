@@ -16,6 +16,7 @@ import { GrowthVision3D } from "./components/GrowthVision3D";
 import { DynamicSections } from "./components/DynamicSections";
 import { ContactSection } from "./components/ContactSection";
 import { PortfolioContentProvider } from "./hooks/usePortfolioContent";
+import { getDevicePerfProfile } from "./utils/deviceTier";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -65,20 +66,22 @@ export function App() {
   };
 
   useEffect(() => {
-    const t1 = window.setTimeout(() => setLoadProgress((p) => Math.max(p, 72)), 220);
+    getDevicePerfProfile();
+    const t1 = window.setTimeout(() => setLoadProgress((p) => Math.max(p, 78)), 140);
     const t2 = window.setTimeout(() => {
       setLoadProgress(100);
       setCharacterReady(true);
-    }, 650);
+    }, 380);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
   }, []);
 
-  // Smooth scrolling synced with GSAP ScrollTrigger; native touch momentum on mobile/tablet
+  // Smooth scrolling synced with GSAP ScrollTrigger on desktop; pure native 60fps momentum on touch mobile/tablet
   useEffect(() => {
-    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    const perf = getDevicePerfProfile();
+    const isTouch = perf.isTouch;
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let lenis: Lenis | null = null;
@@ -86,7 +89,7 @@ export function App() {
 
     if (!isTouch && !prefersReduced) {
       lenis = new Lenis({
-        duration: 1.1,
+        duration: 1.05,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
@@ -99,16 +102,16 @@ export function App() {
       gsap.ticker.lagSmoothing(0);
     }
 
-    if (!prefersReduced) {
+    if (!isTouch && !prefersReduced) {
       const sections = gsap.utils.toArray<HTMLElement>("section.section-shell");
       sections.forEach((sec) => {
         gsap.fromTo(
           sec,
-          { opacity: 0, y: 28 },
+          { opacity: 0, y: 24 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.75,
+            duration: 0.65,
             ease: "power3.out",
             scrollTrigger: {
               trigger: sec,
