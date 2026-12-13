@@ -40,7 +40,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           : "bg-transparent py-4 md:py-5"
       }`}
     >
-      <div className="mx-auto flex max-w-[1520px] items-center justify-between px-4 sm:px-6 lg:px-12">
+      <div className="mx-auto flex max-w-[min(2200px,94vw)] items-center justify-between px-4 sm:px-6 lg:px-10">
         {/* Kamlesh Space Brand Identity */}
         <a
           href="#hero"
@@ -80,8 +80,8 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           <span>{OWNER.email}</span>
         </a>
 
-        {/* Desktop Links + Theme Switcher */}
-        <div className="hidden md:flex items-center gap-2">
+        {/* Desktop Links + Theme Switcher (lg+ so portrait tablets keep clean breathing space) */}
+        <div className="hidden lg:flex items-center gap-2">
           <nav className="theme-nav-pill flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2 py-1 backdrop-blur-md">
             {NAV_LINKS.map((item) => (
               <a
@@ -118,8 +118,8 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
           </button>
         </div>
 
-        {/* Mobile Controls (Theme + Menu) */}
-        <div className="flex md:hidden items-center gap-2">
+        {/* Mobile & Portrait Tablet Controls (Theme + Menu) */}
+        <div className="flex lg:hidden items-center gap-2">
           <button
             type="button"
             onClick={onToggleTheme}
@@ -139,9 +139,9 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       {mobileOpen && (
-        <div className="theme-mobile-drawer md:hidden max-h-[82dvh] overflow-y-auto border-b border-purple-400/20 bg-[#0b0818]/95 backdrop-blur-2xl px-5 py-5">
+        <div className="theme-mobile-drawer lg:hidden max-h-[82dvh] overflow-y-auto border-b border-purple-400/20 bg-[#0b0818]/95 backdrop-blur-2xl px-5 py-5">
           <div className="flex flex-col gap-2">
             {NAV_LINKS.map((item) => (
               <a

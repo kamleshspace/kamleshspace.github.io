@@ -23,7 +23,7 @@ export function HeroSection({ onCharacterLoaded, onCharacterProgress }: HeroSect
       id="hero"
       className="relative z-10 flex min-h-[100dvh] items-center pt-20 pb-10 sm:pt-24"
     >
-      <div className="mx-auto grid w-full max-w-[1460px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-12">
+      <div className="mx-auto grid w-full max-w-[min(2100px,94vw)] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-12">
         {/* Left Identity Column */}
         <div className="order-2 flex flex-col items-start gap-5 lg:order-1 lg:col-span-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-medium text-amber-200">

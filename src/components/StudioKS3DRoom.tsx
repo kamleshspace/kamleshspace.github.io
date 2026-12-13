@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { OWNER } from "../data/portfolioData";
+import { getDevicePerfProfile } from "../utils/deviceTier";
 
 export type StudioFocusId = "photo1" | "photo2" | "plaque" | null;
 
@@ -52,7 +53,7 @@ function createMarbleFloorTexture(): THREE.CanvasTexture {
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = getDevicePerfProfile().anisotropy;
   return tex;
 }
 
@@ -123,7 +124,7 @@ function createStudioPlaqueTexture(): THREE.CanvasTexture {
   const ctx = c.getContext("2d");
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = getDevicePerfProfile().anisotropy;
 
   const paintText = () => {
     if (!ctx) return;
@@ -203,7 +204,7 @@ function createNameplateTexture(
   const ctx = c.getContext("2d");
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = getDevicePerfProfile().anisotropy;
   if (!ctx) return tex;
 
   // Obsidian luxury plaque gradient
@@ -275,7 +276,7 @@ function FramedWallPortrait({
     const loader = new THREE.TextureLoader();
     const t = loader.load(imgUrl);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
+    t.anisotropy = getDevicePerfProfile().anisotropy;
     return t;
   }, [imgUrl]);
 

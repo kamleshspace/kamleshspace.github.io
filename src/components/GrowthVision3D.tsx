@@ -62,7 +62,7 @@ function DualFaceKSMedallion({
     const ctx = canvas.getContext("2d");
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
+    tex.anisotropy = getDevicePerfProfile().anisotropy;
 
     const paintBase = () => {
       if (!ctx) return;
@@ -108,7 +108,7 @@ function DualFaceKSMedallion({
     const ctx = canvas.getContext("2d");
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
+    tex.anisotropy = getDevicePerfProfile().anisotropy;
 
     const img = new Image();
     img.src = "./assets/kamlesh-portrait-seated.jpg";

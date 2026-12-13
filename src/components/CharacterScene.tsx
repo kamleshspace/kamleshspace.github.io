@@ -466,16 +466,20 @@ function RiggedStandingCharacter({
     let disposed = false;
     let retryTimer: number | undefined;
 
+    const perf = getDevicePerfProfile();
     const texLoader = new THREE.TextureLoader();
     const colorMap = texLoader.load("./assets/models/standing-color.jpg");
     colorMap.colorSpace = THREE.SRGBColorSpace;
     colorMap.flipY = false;
+    colorMap.anisotropy = perf.anisotropy;
 
     const normalMap = texLoader.load("./assets/models/standing-normal.png");
     normalMap.flipY = false;
+    normalMap.anisotropy = perf.anisotropy;
 
     const ormMap = texLoader.load("./assets/models/standing-orm.jpg");
     ormMap.flipY = false;
+    ormMap.anisotropy = perf.anisotropy;
 
     const pbrMat = new THREE.MeshStandardMaterial({
       map: colorMap,
