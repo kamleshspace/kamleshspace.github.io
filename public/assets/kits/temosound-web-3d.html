@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>TEMOSOUND Ai — 3D Website</title>
+<meta name="claude:search" content="Interactive 3D landing website for Temosound Ai, a temperature monitoring and wireless announcement device. A 3D device and a friendly 3D robot mascot move with scrolling, with glass cards, live temperature and sound-wave animation in a dark space theme with orange-pink and teal-violet gradients.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Orbitron:wght@500;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060918;--tx:#f2f5ff;--mu:#a3aed6;--gb:rgba(255,255,255,.16);--gl:rgba(255,255,255,.07);--cy:#5ee6ee;--gw:linear-gradient(90deg,#f5a623,#e8603a 45%,#d63f8c 75%,#8b5cf6);--ga:linear-gradient(180deg,#14d8c4,#19b8ff 50%,#7a5cff);color-scheme:dark;box-sizing:border-box}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 Poppins,system-ui,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:0;background:radial-gradient(700px 500px at 8% 8%,#e8603a33,transparent),radial-gradient(700px 600px at 95% 20%,#7a5cff3d,transparent),radial-gradient(800px 600px at 60% 100%,#19b8ff2b,transparent)}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+main,nav{position:relative;z-index:2}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.1}
+.gw{background:var(--gw);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ai{font-family:Fredoka,sans-serif;background:var(--ga);-webkit-background-clip:text;background-clip:text;color:transparent}
+.or{font:700 12px Orbitron,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--cy)}
+nav{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:20;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 16px;border-radius:99px;background:#0b1030b8;border:1px solid var(--gb);backdrop-filter:blur(16px);max-width:calc(100% - 20px)}
+nav .lg{display:flex;gap:8px;align-items:center;font-weight:800;margin-right:10px;white-space:nowrap}nav a{color:var(--mu);text-decoration:none;font-size:13px;padding:5px 12px;border-radius:99px}nav a:hover{color:var(--tx);background:var(--gl)}
+.btn{display:inline-block;border:0;border-radius:99px;padding:12px 26px;font:600 14px Poppins;color:#fff;text-decoration:none;cursor:pointer;background:linear-gradient(90deg,#f5a623,#d63f8c,#7a5cff);background-size:200% 100%;box-shadow:0 10px 30px #d63f8c55;transition:.3s}.btn:hover{background-position:100% 0;transform:translateY(-3px)}.btn.o{background:none;border:1px solid var(--cy);color:var(--cy);box-shadow:none}.nav-b{padding:8px 18px}
+.sec{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:100px max(24px,6vw) 70px}
+.col{max-width:560px}.col.r{margin-left:auto}
+.glass{background:var(--gl);border:1px solid var(--gb);border-radius:26px;backdrop-filter:blur(14px);padding:22px}
+h1{font-size:clamp(38px,6.2vw,78px)}h2{font-size:clamp(30px,4.4vw,54px);margin:10px 0 14px}p.l{color:var(--mu);margin:0 0 24px}
+.chip{display:inline-block;border:1px solid var(--gb);background:var(--gl);border-radius:99px;padding:4px 14px;font-size:12px;color:var(--mu);margin:0 6px 6px 0}.chip.on{background:var(--ga);color:#04122a;border:0;font-weight:700}
+.stats{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}.stats b{font:700 28px Orbitron;display:block}.stats span{font-size:12px;color:var(--mu)}
+.mq{overflow:hidden;white-space:nowrap;margin:44px -6vw 0;border-block:1px solid var(--gb);padding:10px 0;font:700 13px Orbitron;letter-spacing:.2em;color:#a7e9ff;text-shadow:0 0 12px #19b8ff}.mq div{display:inline-block;animation:mq 22s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:660px;perspective:900px}
+.tl{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s;transform-style:preserve-3d}.tl .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--ga);color:#04122a;transform:translateZ(36px);box-shadow:0 14px 26px #19b8ff44;margin-bottom:12px}.tl h3{font-size:17px;transform:translateZ(22px)}.tl p{font-size:13px;color:var(--mu);margin:6px 0 0}
+.rev{opacity:0;transform:translateY(40px);transition:1s cubic-bezier(.2,.8,.2,1)}.rev.in{opacity:1;transform:none}
+.temp{display:flex;gap:18px;align-items:center}.temp .big{font:700 clamp(46px,7vw,76px) Orbitron;line-height:1}.bars{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:16px}.bars i{flex:1;border-radius:99px;background:var(--ga);transition:height 1s;opacity:.85}
+.step{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}.step b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--gw);display:grid;place-items:center;font-size:14px}
+.wv{display:flex;gap:4px;align-items:center;height:46px;margin:18px 0}.wv i{width:5px;border-radius:9px;background:var(--ga);animation:wv 1s ease-in-out infinite}@keyframes wv{50%{transform:scaleY(.3)}}
+#rv{min-height:92px;transition:opacity .5s}
+.cta{text-align:center;margin:0 auto;max-width:640px}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:30px 0 0}
+#bub{position:fixed;z-index:5;left:0;top:0;pointer-events:none;background:#fff;color:#0b1030;font:600 13px Poppins;padding:8px 14px;border-radius:16px 16px 16px 4px;box-shadow:0 10px 30px #0006;transition:opacity .4s;white-space:nowrap}
+.nogl #c,.nogl #bub{display:none}
+@media(max-width:820px){nav a{display:none}.sec{padding:44vh 20px 22vh}.col.r{margin-left:0}.g4{grid-template-columns:1fr}.cta{padding-top:6vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<canvas id="c"></canvas><div id="bub">Hi, I’m Temo! 👋</div>
+<nav><span class="lg"><svg id="nlg" width="26" height="26" viewBox="0 0 100 100" fill="none" stroke="url(#lg)" stroke-width="6" stroke-linecap="round"><path d="M20 22Q20 7 50 7Q80 7 80 22"/><path d="M20 78Q20 93 50 93Q80 93 80 78"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="20"/><circle cx="50" cy="50" r="10"/></svg><span class="gw">TEMOSOUND</span></span><a href="#s1">Features</a><a href="#s2">Temperature</a><a href="#s3">Announce</a><a href="#s4">Get app</a><a class="btn nav-b" href="#s4">Download</a></nav>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5a623"/><stop offset=".5" stop-color="#d63f8c"/><stop offset="1" stop-color="#14d8c4"/></linearGradient></defs></svg>
+<main>
+<section class="sec" id="s0"><div class="col"><div class="or">Ai Vision 2027</div><h1 style="margin-top:14px">Beyond sound into <span class="ai" style="font-size:1.12em">intelligence</span></h1><p class="l" style="margin-top:18px">Meet Temosound: a smart device that watches the temperature and speaks to any room, wirelessly, from one app.</p><a class="btn" href="#s4">Download app</a> <a class="btn o" href="#s1">Explore features</a>
+<div class="stats"><div><b class="gw cnt" data-n="1000">0</b><span>Siren tones</span></div><div><b class="gw">24/7</b><span>Live monitoring</span></div><div><b class="gw cnt" data-n="0">0</b><span>Wires needed</span></div></div></div>
+<div class="mq"><div>TEMPERATURE · ANNOUNCE · SIREN · WIRELESS · Ai · TEMPERATURE · ANNOUNCE · SIREN · WIRELESS · Ai · TEMPERATURE · ANNOUNCE · SIREN · WIRELESS · Ai · TEMPERATURE · ANNOUNCE · SIREN · WIRELESS · Ai ·</div></div></section>
+
+<section class="sec" id="s1"><div class="col"><div class="or">Features</div><h2>Four powers, <span class="gw">one device</span></h2><p class="l">Everything you need to monitor a space and speak to it. Move your pointer over the cards.</p></div>
+<div class="g4" id="g4"></div></section>
+
+<section class="sec" id="s2"><div class="col r"><div class="or">Temperature</div><h2>Know the heat <span class="gw">before it matters</span></h2><p class="l">Real-time readings, humidity and instant alerts, all on your phone.</p>
+<div class="glass rev"><div class="temp"><div class="big gw" id="tv">29.0°</div><div><div class="or" style="font-size:10px">Live · Main Hall</div><span class="chip on">Normal</span><span class="chip">Humidity <b id="hv">84</b>%</span></div></div><div class="bars" id="br"></div></div></div></section>
+
+<section class="sec" id="s3"><div class="col"><div class="or">Wireless announcement</div><h2>Your voice, <span class="gw">anywhere</span></h2><p class="l">No mic needed. Speak, type a message, play music or fire off 1000+ emergency tones.</p>
+<div class="step"><b>1</b><div><b style="background:none;display:block;width:auto;height:auto;text-align:left;font-size:16px">Open the app</b><small style="color:var(--mu)">Tap Announce on the home screen.</small></div></div><div class="step"><b>2</b><div><b style="background:none;display:block;width:auto;height:auto;text-align:left;font-size:16px">Speak, type or pick a siren</b><small style="color:var(--mu)">Text-to-Announce turns words into clear audio.</small></div></div><div class="step"><b>3</b><div><b style="background:none;display:block;width:auto;height:auto;text-align:left;font-size:16px">Heard on the device</b><small style="color:var(--mu)">Instantly, through the speaker.</small></div></div>
+<div class="wv" id="wv"></div><span class="chip on">Mic</span><span class="chip">Text</span><span class="chip">Siren</span><span class="chip">YouTube music</span></div></section>
+
+<section class="sec" id="s4"><div class="cta"><div class="or">Get started</div><h2>Ready to meet <span class="gw">Temosound</span> <span class="ai">Ai</span>?</h2><div class="glass" style="margin:22px 0"><div id="rv"></div></div><a class="btn" href="#s0">Download the app</a> <a class="btn o" href="#s1">Contact us</a><footer>Designed by Kamlesh Kumar · Temosound Ai Vision 2027</footer></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const IC={temp:"M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0z",wifi:"M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01",mic:"M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v4",bell:"M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"};
+$('g4').innerHTML=[['temp','Live tracking','Accurate temperature updates in real time.'],['wifi','Smart app','Monitor and control from your phone.'],['mic','Wireless mic','Speak through the device, no mic needed.'],['bell','1000+ sirens','Emergency tones for any situation.']].map(f=>`<div class="glass tl rev"><div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[f[0]]}"/></svg></div><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('');
+$('wv').innerHTML=Array.from({length:30},(_,i)=>`<i style="height:${14+Math.abs(Math.sin(i*.7))*32}px;animation-delay:${i*.06}s"></i>`).join('');
+$('br').innerHTML=Array.from({length:14},()=>'<i></i>').join('');
+document.querySelectorAll('.tl').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*18+'deg');c.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*18+'deg')});c.addEventListener('mouseleave',()=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')})});
+document.querySelectorAll('.glass').forEach(e=>e.classList.add('rev'));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});document.querySelectorAll('.rev').forEach((e,i)=>{e.style.transitionDelay=(i%4)*.08+'s';io.observe(e)});
+document.querySelectorAll('.cnt').forEach(e=>{const n=+e.dataset.n;let v=0;const s=()=>{v+=Math.max(1,n/50);if(v>=n){e.textContent=n+(n==1000?'+':'')}else{e.textContent=Math.floor(v);requestAnimationFrame(s)}};if(n)setTimeout(s,500);else e.textContent='0'});
+const RV=[['“The text announcement is instant. Perfect for our office.”','Aman S.'],['“Temperature alerts saved us during a power cut.”','Riya P.'],['“Easy to set up, and the sirens are loud and clear.”','Dr. Mehta']];let ri=0;const rvEl=$('rv');
+function showRv(){rvEl.style.opacity=0;setTimeout(()=>{const r=RV[ri%3];rvEl.innerHTML=`<div style="color:#f5a623">★★★★★</div><p style="margin:6px 0;font-size:18px;font-weight:600">${r[0]}</p><small style="color:var(--mu)">${r[1]} · sample review</small>`;rvEl.style.opacity=1;ri++},350)}showRv();setInterval(showRv,4200);
+let TEMP=29;function tick(){TEMP=28.6+Math.random()*1.8;$('tv').textContent=TEMP.toFixed(1)+'°';$('hv').textContent=Math.round(82+Math.random()*4);document.querySelectorAll('#br i').forEach(b=>b.style.height=(25+Math.random()*75)+'%');drawLCD()}setInterval(tick,1600);
+
+/* ---------- 3D ---------- */
+let R,lcd,lctx,lt;function drawLCD(){if(!lctx)return;lctx.fillStyle='#9be34a';lctx.fillRect(0,0,256,96);lctx.fillStyle='#10260a';lctx.font='bold 26px monospace';lctx.fillText('Humidity: '+Math.round(82+Math.random()*4)+'%',10,38);lctx.fillText('Temp: '+Math.round(TEMP)+'C',10,76);lt.needsUpdate=true}
+try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true})}catch(e){document.body.classList.add('nogl')}
+if(R){
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);R.setPixelRatio(Math.min(devicePixelRatio,2));
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.35,metalness:.1},o));
+sc.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(3,5,6);sc.add(dl);
+const p1=new THREE.PointLight(0x19b8ff,1.4,30);p1.position.set(-5,1,4);sc.add(p1);const p2=new THREE.PointLight(0xd63f8c,1.2,30);p2.position.set(5,-3,4);sc.add(p2);
+function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+/* device */
+const dev=new THREE.Group(),dgm=new THREE.ExtrudeGeometry(rr(3.4,2.5,.28),{depth:.4,bevelEnabled:true,bevelThickness:.1,bevelSize:.1,bevelSegments:5,curveSegments:10});dgm.center();
+dev.add(new THREE.Mesh(dgm,M(0xf1f4fb,{roughness:.3})));
+const cvl=document.createElement('canvas');cvl.width=256;cvl.height=96;lctx=cvl.getContext('2d');lt=new THREE.CanvasTexture(cvl);
+const fr=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.72),new THREE.MeshBasicMaterial({color:0x10142c}));fr.position.set(-.6,.62,.302);dev.add(fr);
+lcd=new THREE.Mesh(new THREE.PlaneGeometry(1.56,.58),new THREE.MeshBasicMaterial({map:lt}));lcd.position.set(-.6,.62,.31);dev.add(lcd);drawLCD();
+const cl=document.createElement('canvas');cl.width=512;cl.height=110;const cx=cl.getContext('2d'),gr=cx.createLinearGradient(0,0,512,0);gr.addColorStop(0,'#f5a623');gr.addColorStop(.5,'#e8603a');gr.addColorStop(1,'#d63f8c');cx.fillStyle=gr;cx.font='800 84px Poppins,Arial';cx.textAlign='center';cx.fillText('TEMOSOUND',256,86);
+const lb=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cl),transparent:true}));lb.position.set(0,-.05,.31);dev.add(lb);
+[[.34,0xf5a623],[.23,0xd63f8c],[.12,0x7a5cff]].forEach(([r,c])=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,.04,12,40),M(c,{emissive:c,emissiveIntensity:.6}));t.position.set(1.05,.58,.33);dev.add(t)});
+const dg=new THREE.CylinderGeometry(.04,.04,.06,10),dm=M(0x2a2f4a);for(let i=0;i<6;i++)for(let j=0;j<4;j++){const d=new THREE.Mesh(dg,dm);d.rotation.x=Math.PI/2;d.position.set(-1.2+i*.14,-.6-j*.14,.31);dev.add(d)}
+[.5,1.0].forEach(x=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.24,.34,.1),M(0xe11d2e,{emissive:0xff1f3a,emissiveIntensity:.5}));b.position.set(x,-.78,.33);dev.add(b)});
+const led=new THREE.Mesh(new THREE.SphereGeometry(.07,16,16),M(0x14d8c4,{emissive:0x14d8c4,emissiveIntensity:1.5}));led.position.set(1.4,-.78,.34);dev.add(led);
+const waves=[0,1,2].map(i=>{const m=new THREE.Mesh(new THREE.TorusGeometry(1,.02,8,64),new THREE.MeshBasicMaterial({color:i==1?0xd63f8c:0x5ee6ee,transparent:true}));m.position.set(0,0,.4);dev.add(m);return m});
+sc.add(dev);
+/* mascot Temo */
+const mas=new THREE.Group(),W=M(0xf4f7ff,{roughness:.22}),D=M(0x0a1030,{roughness:.08,metalness:.7}),CY=M(0x19e0ff,{emissive:0x19e0ff,emissiveIntensity:1.1}),VI=M(0x7a5cff,{emissive:0x7a5cff,emissiveIntensity:.6}),OR=M(0xf5a623,{emissive:0xf5a623,emissiveIntensity:.9});
+const body=new THREE.Mesh(new THREE.SphereGeometry(.8,32,24),W);body.scale.set(1,1.15,.85);body.position.y=-.75;mas.add(body);
+[[.2,0xf5a623],[.12,0xd63f8c]].forEach(([r,c])=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,.035,10,30),M(c,{emissive:c,emissiveIntensity:.8}));t.position.set(0,-.7,.68);mas.add(t)});
+const head=new THREE.Group();head.position.y=.55;mas.add(head);head.add(new THREE.Mesh(new THREE.SphereGeometry(.78,32,24),W));
+const vis=new THREE.Mesh(new THREE.SphereGeometry(.72,32,24),D);vis.scale.set(1,.72,.5);vis.position.z=.55;head.add(vis);
+const eyes=[-.25,.25].map(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.09,16,16),CY);e.scale.set(1,1.6,.5);e.position.set(x,.06,.86);head.add(e);return e});
+const sm=new THREE.Mesh(new THREE.TorusGeometry(.14,.025,8,18,Math.PI),CY);sm.rotation.z=Math.PI;sm.position.set(0,-.08,.87);head.add(sm);
+[-.82,.82].forEach(x=>{const e=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.2,24),VI);e.rotation.z=Math.PI/2;e.position.set(x,0,0);head.add(e);const r=new THREE.Mesh(new THREE.TorusGeometry(.2,.03,8,24),OR);r.rotation.y=Math.PI/2;r.position.set(x*1.07,0,0);head.add(r)});
+const an=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.36,8),W);an.position.y=.9;head.add(an);const ab=new THREE.Mesh(new THREE.SphereGeometry(.1,16,16),OR);ab.position.y=1.1;head.add(ab);
+function arm(x,s){const g=new THREE.Group();g.position.set(x,-.45,0);const a=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.55,16),W);a.position.y=-.28;const h=new THREE.Mesh(new THREE.SphereGeometry(.17,16,16),VI);h.position.y=-.6;g.add(a,h);mas.add(g);return g}
+const aL=arm(-.85),aR=arm(.85);
+[-.35,.35].forEach(x=>{const f=new THREE.Mesh(new THREE.SphereGeometry(.3,16,16),W);f.scale.set(1,.55,1.2);f.position.set(x,-1.65,.1);mas.add(f)});
+sc.add(mas);
+/* thermometer */
+const th=new THREE.Group();th.add(new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,3.2,20),new THREE.MeshPhysicalMaterial({color:0xcfe9ff,transparent:true,opacity:.28,roughness:.05})));
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.34,24,24),M(0xff3b4e,{emissive:0xff3b4e,emissiveIntensity:.7}));bulb.position.y=-1.7;th.add(bulb);
+const liq=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,1,12),M(0xff3b4e,{emissive:0xff3b4e,emissiveIntensity:.7}));th.add(liq);
+for(let i=0;i<9;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(i%2?.14:.22,.03,.03),M(0xffffff));t.position.set(.26,-1.2+i*.3,0);th.add(t)}sc.add(th);
+/* ambient */
+const fl=[];[0xf5a623,0xd63f8c,0x14d8c4,0x7a5cff,0x19b8ff,0xf5a623,0xd63f8c,0x14d8c4].forEach((c,i)=>{const g=i%3==0?new THREE.IcosahedronGeometry(.4,0):i%3==1?new THREE.OctahedronGeometry(.45):new THREE.TorusGeometry(.35,.12,12,24);const m=new THREE.Mesh(g,M(c,{emissive:c,emissiveIntensity:.3,flatShading:true}));m.userData={x:(i%2?1:-1)*(1+Math.random()*7),y:(Math.random()-.5)*9,z:-2-Math.random()*5,s:.5+Math.random()};m.position.set(m.userData.x,m.userData.y,m.userData.z);sc.add(m);fl.push(m)});
+const N=900,pa=new Float32Array(N*3);for(let i=0;i<N;i++){pa[i*3]=(Math.random()-.5)*34;pa[i*3+1]=(Math.random()-.5)*20;pa[i*3+2]=-14+Math.random()*13}
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pa,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xbfe9ff,size:.05,transparent:true,opacity:.8}));sc.add(pts);
+/* keyframes */
+const KD=[{d:[2.7,.2,-.45,1],m:[5,-1.5,.72,-.5],tw:0,wv:.5},{d:[3.3,.3,-1,.9],m:[5.1,-1.6,.68,-.5],tw:0,wv:.2},{d:[-3.4,.2,.45,.95],m:[-5.2,-1.6,.7,.5],tw:1,wv:.2},{d:[3,.2,-.35,1.05],m:[5.2,-1.5,.7,-.5],tw:0,wv:1},{d:[-3.7,-.2,.35,.85],m:[3.9,-.9,.95,-.4],tw:0,wv:.5}];
+const KM=[{d:[0,2.9,-.3,.62],m:[1.5,-3.9,.55,-.4],tw:0,wv:.5},{d:[0,2.9,-.7,.58],m:[-1.5,-3.9,.55,.4],tw:0,wv:.2},{d:[-1,2.9,.4,.55],m:[1.5,-3.9,.55,-.4],tw:1,wv:.2},{d:[0,2.9,-.3,.62],m:[-1.5,-3.9,.55,.4],tw:0,wv:1},{d:[0,2.9,.3,.58],m:[1.2,-3.9,.6,-.3],tw:0,wv:.5}];
+const BT=["Hi, I’m Temo! 👋","Four powers, one device","Cool and steady at 29°C","Say it, I’ll broadcast it","Ready when you are!"];
+const cur={dx:2.7,dy:.2,dr:-.45,ds:1,mx:5,my:-1.5,ms:.72,mr:-.5,tw:0,wv:.5};
+const L=(a,b,t)=>a+(b-a)*t,sm3=t=>t*t*(3-2*t);let cs=[],mob=false,mouse={x:0,y:0},act=-1,time=0;
+const secs=[...document.querySelectorAll('.sec')];
+function measure(){cs=secs.map(s=>s.offsetTop+s.offsetHeight/2)}
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;mob=w/h<.9;cam.position.z=mob?12.5:9;cam.updateProjectionMatrix();measure()}
+addEventListener('resize',size);addEventListener('load',measure);addEventListener('mousemove',e=>{mouse.x=e.clientX/innerWidth*2-1;mouse.y=e.clientY/innerHeight*2-1});size();
+const bub=$('bub'),v3=new THREE.Vector3();let blink=0;
+function frame(){requestAnimationFrame(frame);time+=.016;const K=mob?KM:KD,y=scrollY+innerHeight/2;let i=0;while(i<cs.length-2&&y>cs[i+1])i++;let f=Math.min(1,Math.max(0,(y-cs[i])/(cs[i+1]-cs[i])));f=sm3(f);
+const a=K[i],b=K[Math.min(i+1,K.length-1)],T=(p,q)=>L(a[p][q],b[p][q],f);
+const tg={dx:T('d',0),dy:T('d',1),dr:T('d',2),ds:T('d',3),mx:T('m',0),my:T('m',1),ms:T('m',2),mr:T('m',3),tw:L(a.tw,b.tw,f),wv:L(a.wv,b.wv,f)};
+for(const k in tg)cur[k]=L(cur[k],tg[k],.08);
+dev.position.set(cur.dx,cur.dy+Math.sin(time*1.4)*.12,0);dev.rotation.set(Math.sin(time*.8)*.04-mouse.y*.12,cur.dr+mouse.x*.25+Math.sin(time*.6)*.06,0);dev.scale.setScalar(cur.ds);
+waves.forEach((w,k)=>{const t=(time*(.35+cur.wv*.5)+k/3)%1;w.scale.setScalar(.5+t*(1.4+cur.wv*2.2));w.material.opacity=(1-t)*(.25+cur.wv*.55)});
+led.material.emissiveIntensity=1+Math.sin(time*5)*.7;
+mas.position.set(cur.mx,cur.my+Math.sin(time*1.8)*.14,0);mas.scale.setScalar(cur.ms);mas.rotation.y=cur.mr;
+head.rotation.y=L(head.rotation.y,mouse.x*.6-cur.mr*.5,.1);head.rotation.x=L(head.rotation.x,mouse.y*.35,.1);head.rotation.z=Math.sin(time*1.2)*.05;
+aR.rotation.z=-2.4+Math.sin(time*5)*.45;aL.rotation.z=.25+Math.sin(time*1.8)*.06;ab.material.emissiveIntensity=.9+Math.sin(time*4)*.5;
+blink=(time%4)<.14?.12:1;eyes.forEach(e=>e.scale.y=1.6*blink);
+const tws=cur.tw*(mob?.5:1);th.scale.setScalar(Math.max(.001,tws));th.position.set(mob?1.9:-1.2,mob?2.7:0,0);th.rotation.y=time*.6;liq.scale.y=Math.max(.01,1.2+(TEMP-28)*.6);liq.position.y=-1.7+liq.scale.y/2;
+fl.forEach((m,k)=>{m.rotation.x+=.004*m.userData.s;m.rotation.y+=.006*m.userData.s;m.position.y=m.userData.y+Math.sin(time*m.userData.s+k)*.3+scrollY*.0012*(1+m.userData.s);m.position.x=m.userData.x*(mob?.45:1)});
+pts.rotation.y=time*.01;pts.position.y=scrollY*.0008;cam.position.x=L(cam.position.x,mouse.x*.4,.05);cam.position.y=L(cam.position.y,-mouse.y*.25,.05);cam.lookAt(0,0,0);
+const ni=f>.5?Math.min(i+1,BT.length-1):i;if(ni!==act){act=ni;bub.style.opacity=0;setTimeout(()=>{bub.textContent=BT[act];bub.style.opacity=1},200)}
+head.getWorldPosition(v3);v3.y+=1.5*cur.ms;v3.project(cam);bub.style.transform=`translate(${(v3.x*.5+.5)*innerWidth-30}px,${(-v3.y*.5+.5)*innerHeight}px) translateY(-100%)`;
+R.render(sc,cam)}
+frame()}
+</script></body></html>
