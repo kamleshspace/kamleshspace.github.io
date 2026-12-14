@@ -313,7 +313,8 @@ html[data-theme="light"] main .text-slate-200,
 html[data-theme="light"] main .text-slate-200\/90,
 html[data-theme="light"] header .text-slate-300,
 html[data-theme="light"] header .text-slate-200,
-html[data-theme="light"] .surface-modal .text-slate-300 {
+html[data-theme="light"] .surface-modal .text-slate-300,
+html[data-theme="light"] .surface-modal .text-slate-200 {
   color: #3a3059;
 }
 

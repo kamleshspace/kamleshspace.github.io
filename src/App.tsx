@@ -47,6 +47,7 @@ export function App() {
   };
 
   const handleCloseAvatar = () => {
+    gameAudio.stopGreetingTrack();
     gameAudio.hologramShutdown();
     setAvatarOpen(false);
   };

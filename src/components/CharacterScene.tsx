@@ -33,6 +33,7 @@ function warmUpStandingAssets() {
     "./assets/models/standing-orm.jpg",
     "./assets/models/clips/sitting-typing.json",
     "./assets/models/clips/standing-texting.json",
+    "./assets/audio/avatar-greeting.mp3",
   ];
   const kick = () => {
     urls.forEach((u) => {

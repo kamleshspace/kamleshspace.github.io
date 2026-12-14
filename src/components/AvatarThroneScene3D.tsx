@@ -12,6 +12,8 @@ export interface AvatarBodySync {
   headPos: THREE.Vector3;
   leftHandPos: THREE.Vector3;
   rightHandPos: THREE.Vector3;
+  leftFingerPos: THREE.Vector3;
+  rightFingerPos: THREE.Vector3;
   valid: boolean;
 }
 
@@ -22,6 +24,8 @@ export function createAvatarBodySync(): AvatarBodySync {
     headPos: new THREE.Vector3(0, 0.45, 0.02),
     leftHandPos: new THREE.Vector3(-0.18, -0.18, 0.28),
     rightHandPos: new THREE.Vector3(0.18, -0.18, 0.28),
+    leftFingerPos: new THREE.Vector3(-0.14, -0.22, 0.34),
+    rightFingerPos: new THREE.Vector3(0.14, -0.22, 0.34),
     valid: false,
   };
 }
@@ -274,6 +278,9 @@ export function AvatarThroneEnvironment({
   const chairBackRef = useRef<THREE.Group>(null);
   const screenGroupRef = useRef<THREE.Group>(null);
   const keyboardGroupRef = useRef<THREE.Group>(null);
+  const standBaseRef = useRef<THREE.Mesh>(null);
+  const standColRef = useRef<THREE.Mesh>(null);
+  const standCollarRef = useRef<THREE.Mesh>(null);
   const keycapsMeshRef = useRef<THREE.InstancedMesh>(null);
   const keyboardDeckGlowRef = useRef<THREE.MeshBasicMaterial>(null);
 
@@ -283,6 +290,11 @@ export function AvatarThroneEnvironment({
   const keyPulseIntensityRef = useRef(0);
   const prevPulseRef = useRef(typingPulse);
   const dummyMat = useMemo(() => new THREE.Object3D(), []);
+  const tmpLocalL = useMemo(() => new THREE.Vector3(), []);
+  const tmpLocalR = useMemo(() => new THREE.Vector3(), []);
+  const keyIdleCol = useMemo(() => new THREE.Color("#1e293b"), []);
+  const keyPressCol = useMemo(() => new THREE.Color("#38bdf8"), []);
+  const keyPulseCol = useMemo(() => new THREE.Color("#f59e0b"), []);
   const { viewport, size } = useThree();
 
   const screenTex = useMemo(() => {
@@ -429,46 +441,91 @@ export function AvatarThroneEnvironment({
       );
     }
 
-    // Track Realistic 3D Keycap Keyboard smoothly directly below typing hands
-    if (keyboardGroupRef.current) {
-      const targetHands = body.valid
-        ? new THREE.Vector3(
-            (body.leftHandPos.x + body.rightHandPos.x) * 0.5,
-            (body.leftHandPos.y + body.rightHandPos.y) * 0.5,
-            (body.leftHandPos.z + body.rightHandPos.z) * 0.5
-          )
-        : new THREE.Vector3(0, -0.15, 0.36);
+    // Track Keyboard Tray directly under Kamlesh's REAL fingertips + keep solid floor stand grounded!
+    if (keyboardGroupRef.current && throneGroupRef.current) {
+      if (body.valid) {
+        tmpLocalL.copy(body.leftFingerPos);
+        tmpLocalR.copy(body.rightFingerPos);
+        throneGroupRef.current.worldToLocal(tmpLocalL);
+        throneGroupRef.current.worldToLocal(tmpLocalR);
+      } else {
+        tmpLocalL.set(-0.14, -0.18, 0.35);
+        tmpLocalR.set(0.14, -0.18, 0.35);
+      }
 
+      const fingerMinY = Math.min(tmpLocalL.y, tmpLocalR.y);
       const targetKeyPos = isTypingPose
         ? new THREE.Vector3(
-            THREE.MathUtils.clamp(targetHands.x, -0.14, 0.14),
-            THREE.MathUtils.clamp(targetHands.y - 0.048, -0.3, 0.06),
-            THREE.MathUtils.clamp(targetHands.z + 0.025, 0.28, 0.56)
+            THREE.MathUtils.clamp((tmpLocalL.x + tmpLocalR.x) * 0.5, -0.1, 0.1),
+            THREE.MathUtils.clamp(fingerMinY - 0.02, -0.26, 0.05),
+            THREE.MathUtils.clamp((tmpLocalL.z + tmpLocalR.z) * 0.5, 0.28, 0.56)
           )
-        : new THREE.Vector3(0, -0.34, 0.42);
+        : new THREE.Vector3(0, -0.32, 0.42);
 
-      keyboardGroupRef.current.position.lerp(targetKeyPos, 0.18);
+      keyboardGroupRef.current.position.lerp(targetKeyPos, 0.24);
       keyboardGroupRef.current.rotation.x = THREE.MathUtils.lerp(
         keyboardGroupRef.current.rotation.x,
-        isTypingPose ? -0.16 : -0.32,
-        0.16
+        isTypingPose ? -0.14 : -0.26,
+        0.18
       );
-    }
 
-    // Animate crisp 3D physical keycap presses while typing!
-    if (keycapsMeshRef.current) {
-      for (let i = 0; i < KEYCAP_LAYOUT.length; i++) {
-        const k = KEYCAP_LAYOUT[i];
-        const wave = isTypingPose
-          ? Math.max(0, Math.sin(t * 19 + k.phase * 4.5) - 0.72) * 3.4
-          : 0;
-        const press = wave * 0.0065;
-        dummyMat.position.set(k.x, 0.017 - press, k.z);
-        dummyMat.scale.set(k.w, 1, 1);
-        dummyMat.updateMatrix();
-        keycapsMeshRef.current.setMatrixAt(i, dummyMat.matrix);
+      // Anchor floor-standing telescopic desk stand cleanly from floor (-1.135) up to keyboard underside!
+      const kbPos = keyboardGroupRef.current.position;
+      const standZ = kbPos.z - 0.03;
+      const floorTopY = -1.125;
+      const kbUndersideY = kbPos.y - 0.015;
+      const colH = Math.max(0.12, kbUndersideY - floorTopY);
+
+      if (standBaseRef.current) {
+        standBaseRef.current.position.set(kbPos.x, -1.132, standZ);
       }
-      keycapsMeshRef.current.instanceMatrix.needsUpdate = true;
+      if (standColRef.current) {
+        standColRef.current.position.set(kbPos.x, floorTopY + colH * 0.5, standZ);
+        standColRef.current.scale.set(1, colH, 1);
+      }
+      if (standCollarRef.current) {
+        standCollarRef.current.position.set(kbPos.x, floorTopY + colH * 0.48, standZ);
+      }
+
+      // Physics-driven keycap depression + LED flash directly beneath Kamlesh's active fingertips!
+      if (keycapsMeshRef.current) {
+        const relLX = tmpLocalL.x - kbPos.x;
+        const relLZ = tmpLocalL.z - kbPos.z;
+        const relRX = tmpLocalR.x - kbPos.x;
+        const relRZ = tmpLocalR.z - kbPos.z;
+        const lTap = 0.5 + 0.5 * Math.sin(t * 21.0);
+        const rTap = 0.5 + 0.5 * Math.sin(t * 23.5 + 1.8);
+
+        for (let i = 0; i < KEYCAP_LAYOUT.length; i++) {
+          const k = KEYCAP_LAYOUT[i];
+          let press = 0;
+          let glow = 0;
+
+          if (isTypingPose) {
+            const dL = Math.hypot((k.x - relLX) / Math.max(k.w, 0.04), (k.z - relLZ) / 0.045);
+            const dR = Math.hypot((k.x - relRX) / Math.max(k.w, 0.04), (k.z - relRZ) / 0.045);
+            const proxL = Math.max(0, 1 - dL / 1.55) * lTap;
+            const proxR = Math.max(0, 1 - dR / 1.55) * rTap;
+            const cadence = Math.max(0, Math.sin(t * 20 + k.phase * 5.0) - 0.72) * 2.2;
+            const strike = Math.min(1, Math.max(proxL, proxR) + cadence * 0.35);
+            press = strike * 0.0085;
+            glow = strike;
+          }
+
+          dummyMat.position.set(k.x, 0.018 - press, k.z);
+          dummyMat.scale.set(k.w, 1, 1);
+          dummyMat.updateMatrix();
+          keycapsMeshRef.current.setMatrixAt(i, dummyMat.matrix);
+          keycapsMeshRef.current.setColorAt(
+            i,
+            glow > 0.45 ? (keyPulseIntensityRef.current > 0.25 ? keyPulseCol : keyPressCol) : keyIdleCol
+          );
+        }
+        keycapsMeshRef.current.instanceMatrix.needsUpdate = true;
+        if (keycapsMeshRef.current.instanceColor) {
+          keycapsMeshRef.current.instanceColor.needsUpdate = true;
+        }
+      }
     }
 
     keyPulseIntensityRef.current = Math.max(0, keyPulseIntensityRef.current - dt * 3.2);
@@ -676,39 +733,57 @@ export function AvatarThroneEnvironment({
         </group>
 
         {/* =====================================================================
-            REALISTIC 3D MECHANICAL KEYBOARD WITH INDIVIDUAL KEYCAPS & WRIST REST
+            SOLID FLOOR-STANDING KEYBOARD PODIUM + 3D KEYCAPS
            ===================================================================== */}
-        <group ref={keyboardGroupRef} position={[0, -0.16, 0.36]} rotation={[-0.16, 0, 0]}>
-          {/* Brushed Titanium Chassis Tray */}
-          <mesh position={[0, 0, 0]}>
-            <boxGeometry args={[0.56, 0.02, 0.21]} />
-            <meshStandardMaterial color="#1e293b" metalness={0.86} roughness={0.26} />
+        <group>
+          {/* Heavy Weighted Floor Pedestal Base Pad resting cleanly on stage (-1.132) */}
+          <mesh ref={standBaseRef} position={[0, -1.132, 0.33]}>
+            <cylinderGeometry args={[0.17, 0.2, 0.024, 28]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.88} roughness={0.26} />
           </mesh>
-          {/* Illuminated Recessed Switch Bed */}
-          <mesh position={[0, 0.0108, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[0.51, 0.175]} />
-            <meshBasicMaterial
-              ref={keyboardDeckGlowRef}
-              color={isTypingPose ? "#38bdf8" : "#6366f1"}
-              transparent
-              opacity={0.55}
-            />
+          {/* Continuous Vertical Telescopic Chrome Column (Floor -> Keyboard Tray Underside) */}
+          <mesh ref={standColRef} position={[0, -0.64, 0.33]}>
+            <cylinderGeometry args={[0.022, 0.028, 1, 18]} />
+            <meshStandardMaterial color="#94a3b8" metalness={0.92} roughness={0.18} />
           </mesh>
-          {/* Beveled Matte Ergonomic Palm Wrist-Rest */}
-          <mesh position={[0, -0.004, 0.135]}>
-            <boxGeometry args={[0.54, 0.014, 0.058]} />
-            <meshStandardMaterial color="#0f172a" roughness={0.65} metalness={0.15} />
+          {/* Mid Locking Collar Ring on Stand Column */}
+          <mesh ref={standCollarRef} position={[0, -0.68, 0.33]}>
+            <cylinderGeometry args={[0.036, 0.036, 0.05, 18]} />
+            <meshStandardMaterial color="#334155" metalness={0.85} roughness={0.28} />
           </mesh>
-          {/* 56 Physical Sculpted 3D Keycaps Rendered in 1 Instanced Draw Call */}
-          <instancedMesh ref={keycapsMeshRef} args={[undefined, undefined, KEYCAP_LAYOUT.length]}>
-            <boxGeometry args={[1, 0.014, 0.024]} />
-            <meshStandardMaterial color="#111827" roughness={0.42} metalness={0.35} />
-          </instancedMesh>
-          {/* Supporting Slim Chrome Pivot Arm below Keyboard */}
-          <mesh position={[0, -0.04, -0.08]} rotation={[0.45, 0, 0]}>
-            <cylinderGeometry args={[0.014, 0.018, 0.14, 12]} />
-            <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.18} />
-          </mesh>
+
+          <group ref={keyboardGroupRef} position={[0, -0.16, 0.36]} rotation={[-0.14, 0, 0]}>
+            {/* Underside VESA Tilt Mount connecting tray solidly to vertical floor stand */}
+            <mesh position={[0, -0.016, -0.03]}>
+              <boxGeometry args={[0.14, 0.022, 0.1]} />
+              <meshStandardMaterial color="#334155" metalness={0.88} roughness={0.25} />
+            </mesh>
+            {/* Brushed Titanium Chassis Tray */}
+            <mesh position={[0, 0, 0]}>
+              <boxGeometry args={[0.56, 0.02, 0.21]} />
+              <meshStandardMaterial color="#1e293b" metalness={0.86} roughness={0.26} />
+            </mesh>
+            {/* Illuminated Recessed Switch Bed */}
+            <mesh position={[0, 0.0108, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[0.51, 0.175]} />
+              <meshBasicMaterial
+                ref={keyboardDeckGlowRef}
+                color={isTypingPose ? "#38bdf8" : "#6366f1"}
+                transparent
+                opacity={0.55}
+              />
+            </mesh>
+            {/* Beveled Matte Ergonomic Palm Wrist-Rest */}
+            <mesh position={[0, -0.004, 0.135]}>
+              <boxGeometry args={[0.54, 0.014, 0.058]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.65} metalness={0.15} />
+            </mesh>
+            {/* 56 Physical Sculpted 3D Keycaps with Individual Finger-Sync Press & LED Glow */}
+            <instancedMesh ref={keycapsMeshRef} args={[undefined, undefined, KEYCAP_LAYOUT.length]}>
+              <boxGeometry args={[1, 0.014, 0.024]} />
+              <meshStandardMaterial color="#ffffff" roughness={0.38} metalness={0.32} />
+            </instancedMesh>
+          </group>
         </group>
 
         {/* Hideable Floating HUD Info Screen */}
@@ -764,12 +839,18 @@ export function RiggedAvatarDirector({
   const leftHandBoneRef = useRef<THREE.Bone | null>(null);
   const rightPalmBoneRef = useRef<THREE.Bone | null>(null);
   const leftPalmBoneRef = useRef<THREE.Bone | null>(null);
+  const rightFingerBoneRef = useRef<THREE.Bone | null>(null);
+  const leftFingerBoneRef = useRef<THREE.Bone | null>(null);
+  const rightArmBoneRef = useRef<THREE.Bone | null>(null);
+  const rightForeArmBoneRef = useRef<THREE.Bone | null>(null);
   const phoneGroupRef = useRef<THREE.Group>(null);
   const autoYawRef = useRef<number>(-Math.PI / 2);
 
-  // Full physical Pocket-Out -> Palm-Grip -> Pocket-In state machine
+  // Full physical Pocket-Out -> Palm-Grip -> Pocket-In state machine + arm stow gate
   const phoneModeRef = useRef<"hidden" | "drawing" | "held" | "stowing">("hidden");
   const phoneAnimTRef = useRef(0);
+  const stowDelayRef = useRef(0);
+  const pendingPoseRef = useRef<AvatarPoseName | null>(null);
   const lastPhoneWorldPosRef = useRef(new THREE.Vector3(0, -0.05, 0.25));
   const onPhoneStowRef = useRef(onPhoneStow);
   onPhoneStowRef.current = onPhoneStow;
@@ -913,6 +994,10 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
         let leftHandBone: THREE.Object3D | null = null;
         let rightPalmBone: THREE.Object3D | null = null;
         let leftPalmBone: THREE.Object3D | null = null;
+        let rightFingerBone: THREE.Object3D | null = null;
+        let leftFingerBone: THREE.Object3D | null = null;
+        let rightArmBone: THREE.Object3D | null = null;
+        let rightForeArmBone: THREE.Object3D | null = null;
 
         charRoot.traverse((obj) => {
           const anyObj = obj as THREE.Mesh;
@@ -933,6 +1018,10 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
           if (!leftHandBone && n.endsWith("lefthand")) leftHandBone = obj;
           if (!rightPalmBone && n.includes("righthandmiddle1")) rightPalmBone = obj;
           if (!leftPalmBone && n.includes("lefthandmiddle1")) leftPalmBone = obj;
+          if (!rightFingerBone && n.includes("righthandmiddle3")) rightFingerBone = obj;
+          if (!leftFingerBone && n.includes("lefthandmiddle3")) leftFingerBone = obj;
+          if (!rightArmBone && n.endsWith("rightarm")) rightArmBone = obj;
+          if (!rightForeArmBone && n.endsWith("rightforearm")) rightForeArmBone = obj;
         });
 
         headBoneRef.current = headBone as THREE.Bone | null;
@@ -945,6 +1034,10 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
         leftHandBoneRef.current = leftHandBone as THREE.Bone | null;
         rightPalmBoneRef.current = rightPalmBone as THREE.Bone | null;
         leftPalmBoneRef.current = leftPalmBone as THREE.Bone | null;
+        rightFingerBoneRef.current = rightFingerBone as THREE.Bone | null;
+        leftFingerBoneRef.current = leftFingerBone as THREE.Bone | null;
+        rightArmBoneRef.current = rightArmBone as THREE.Bone | null;
+        rightForeArmBoneRef.current = rightForeArmBone as THREE.Bone | null;
 
         charRoot.updateMatrixWorld(true);
         const rawBox = new THREE.Box3().setFromObject(charRoot);
@@ -1040,9 +1133,43 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
     };
   }, [anisotropy]);
 
-  // Crossfade smoothly whenever pose switches & trigger physical Pocket-Draw / Pocket-Stow
+  // Trigger real-arm pocket tuck BEFORE sitting down when leaving "standing-texting"
   useEffect(() => {
     const prevKey = currentPoseRef.current;
+    if (pose === "standing-texting") {
+      pendingPoseRef.current = null;
+      stowDelayRef.current = 0;
+      const nextAction = actionsRef.current[pose];
+      const prevAction = actionsRef.current[prevKey];
+      if (nextAction && prevKey !== pose) {
+        nextAction.reset().stopFading().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+        if (prevAction && prevAction !== nextAction) {
+          prevAction.stopFading().crossFadeTo(nextAction, 0.42, false);
+        }
+        currentPoseRef.current = pose;
+      }
+      if (phoneModeRef.current === "hidden" || phoneModeRef.current === "stowing") {
+        phoneModeRef.current = "drawing";
+        phoneAnimTRef.current = 0;
+      }
+      return;
+    }
+
+    // Leaving "standing-texting": physically tuck phone into pocket for 0.30s FIRST before crossfading!
+    if (
+      prevKey === "standing-texting" &&
+      (phoneModeRef.current === "drawing" || phoneModeRef.current === "held") &&
+      phoneGroupRef.current?.visible
+    ) {
+      phoneModeRef.current = "stowing";
+      phoneAnimTRef.current = 0;
+      stowDelayRef.current = 0.3;
+      pendingPoseRef.current = pose;
+      onPhoneStowRef.current?.();
+      return;
+    }
+
+    pendingPoseRef.current = null;
     const nextAction = actionsRef.current[pose];
     const prevAction = actionsRef.current[prevKey];
     if (nextAction && prevKey !== pose) {
@@ -1051,16 +1178,6 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
         prevAction.stopFading().crossFadeTo(nextAction, 0.42, false);
       }
       currentPoseRef.current = pose;
-    }
-    if (pose === "standing-texting") {
-      if (phoneModeRef.current === "hidden" || phoneModeRef.current === "stowing") {
-        phoneModeRef.current = "drawing";
-        phoneAnimTRef.current = 0;
-      }
-    } else if (phoneModeRef.current === "drawing" || phoneModeRef.current === "held") {
-      phoneModeRef.current = "stowing";
-      phoneAnimTRef.current = 0;
-      onPhoneStowRef.current?.();
     }
   }, [pose]);
 
@@ -1078,7 +1195,23 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
       0.12
     );
 
-    if (currentPoseRef.current !== pose && actionsRef.current[pose]) {
+    // Wait briefly (~0.3s) while arm lowers phone into pocket before crossfading to seated typing
+    if (stowDelayRef.current > 0) {
+      stowDelayRef.current = Math.max(0, stowDelayRef.current - dt);
+      if (stowDelayRef.current <= 0 && pendingPoseRef.current) {
+        const target = pendingPoseRef.current;
+        pendingPoseRef.current = null;
+        const nextAct = actionsRef.current[target];
+        const prevAct = actionsRef.current[currentPoseRef.current];
+        if (nextAct && currentPoseRef.current !== target) {
+          nextAct.reset().stopFading().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+          if (prevAct && prevAct !== nextAct) {
+            prevAct.stopFading().crossFadeTo(nextAct, 0.38, false);
+          }
+          currentPoseRef.current = target;
+        }
+      }
+    } else if (currentPoseRef.current !== pose && !pendingPoseRef.current && actionsRef.current[pose]) {
       const nextAct = actionsRef.current[pose]!;
       const prevAct = actionsRef.current[currentPoseRef.current];
       nextAct.reset().stopFading().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
@@ -1100,6 +1233,13 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
     }
 
     mixerRef.current?.update(dt);
+
+    // Physically lower right arm + straighten elbow toward hip pocket during phone stow
+    if (phoneModeRef.current === "stowing" && rightArmBoneRef.current && rightForeArmBoneRef.current) {
+      const k = Math.min(1, phoneAnimTRef.current * 1.15);
+      rightArmBoneRef.current.rotation.z = THREE.MathUtils.lerp(rightArmBoneRef.current.rotation.z, -0.35, k);
+      rightForeArmBoneRef.current.rotation.z = THREE.MathUtils.lerp(rightForeArmBoneRef.current.rotation.z, -0.08, k);
+    }
 
     // Subtle natural breathing; zero neck nodding/bobbing
     if (spineBoneRef.current) {
@@ -1160,6 +1300,16 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
       if (rightHandBoneRef.current) {
         rightHandBoneRef.current.getWorldPosition(bodySyncRef.current.rightHandPos);
       }
+      if (leftFingerBoneRef.current) {
+        leftFingerBoneRef.current.getWorldPosition(bodySyncRef.current.leftFingerPos);
+      } else {
+        bodySyncRef.current.leftFingerPos.copy(bodySyncRef.current.leftHandPos);
+      }
+      if (rightFingerBoneRef.current) {
+        rightFingerBoneRef.current.getWorldPosition(bodySyncRef.current.rightFingerPos);
+      } else {
+        bodySyncRef.current.rightFingerPos.copy(bodySyncRef.current.rightHandPos);
+      }
       bodySyncRef.current.valid = true;
 
       // Real Palm-Locked Grip + Pocket-Out & Back-In-Pocket Physics State Machine
@@ -1204,68 +1354,64 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
         const pMode = phoneModeRef.current;
 
         if (pMode === "drawing" || pMode === "held") {
-          // Track exact Mixamo clip cycle: hidden inside pocket (0..0.8s & 22.1..23.5s), pulling out (0.8..1.6s), putting back (20.8..22.1s)
-          const handLift = Math.max(rPalm.y, lPalm.y) - pocketPos.y;
+          // Strict pocket visibility aligned to Mixamo clip: completely invisible when hand down at pocket!
+          const handLift = rPalm.y - pocketPos.y;
 
-          if (clipTime < 0.78 || clipTime > 22.15 || handLift < 0.03) {
-            // Completely inside pocket -> invisible!
+          if (clipTime < 1.0 || clipTime > 21.85 || handLift < 0.04) {
+            // Completely inside pocket -> zero visibility!
             phoneGroupRef.current.visible = false;
             lastPhoneWorldPosRef.current.copy(pocketPos);
-          } else if (clipTime < 1.55) {
-            // Pulling cleanly out of right pocket into hand
-            const drawFrac = THREE.MathUtils.smoothstep(clipTime, 0.78, 1.55);
+          } else if (clipTime < 1.65) {
+            // Pulling cleanly out inside right palm from pocket up to chest
+            const drawFrac = THREE.MathUtils.smoothstep(clipTime, 1.0, 1.65);
             const cur = new THREE.Vector3().lerpVectors(pocketPos, handTarget, drawFrac);
             phoneGroupRef.current.visible = true;
             phoneGroupRef.current.position.copy(cur);
             phoneGroupRef.current.scale.setScalar((0.18 + drawFrac * 0.82) * baseScale);
             phoneGroupRef.current.rotation.set(
-              THREE.MathUtils.lerp(0.1, 0.48, drawFrac),
+              THREE.MathUtils.lerp(0.12, 0.45, drawFrac),
               handYaw * drawFrac,
-              THREE.MathUtils.lerp(-0.18, 0.04, drawFrac)
+              THREE.MathUtils.lerp(-0.16, 0.08, drawFrac)
             );
             lastPhoneWorldPosRef.current.copy(cur);
-          } else if (clipTime >= 20.8) {
-            // Putting phone cleanly BACK into pocket at end of cycle
-            const putFrac = THREE.MathUtils.smoothstep(clipTime, 20.8, 22.15);
+          } else if (clipTime >= 20.65) {
+            // Lowering inside right hand directly into trouser pocket before disappearing
+            const putFrac = THREE.MathUtils.smoothstep(clipTime, 20.65, 21.85);
             const cur = new THREE.Vector3().lerpVectors(handTarget, pocketPos, putFrac);
-            phoneGroupRef.current.visible = putFrac < 0.92;
+            phoneGroupRef.current.visible = putFrac < 0.85;
             phoneGroupRef.current.position.copy(cur);
             phoneGroupRef.current.scale.setScalar(Math.max(0.08, (1 - putFrac * 0.88) * baseScale));
             phoneGroupRef.current.rotation.set(
-              THREE.MathUtils.lerp(0.48, 0.08, putFrac),
+              THREE.MathUtils.lerp(0.45, 0.08, putFrac),
               handYaw * (1 - putFrac),
-              THREE.MathUtils.lerp(0.04, -0.2, putFrac)
+              THREE.MathUtils.lerp(0.08, -0.18, putFrac)
             );
             lastPhoneWorldPosRef.current.copy(cur);
           } else {
-            // Actively held cleanly inside cupped hands (~30 deg ergonomic texting tilt)
+            // Actively held cleanly inside cupped hands at normal human camera angle (~25-32 deg tilt)
             phoneModeRef.current = "held";
             phoneGroupRef.current.visible = true;
             phoneGroupRef.current.position.lerp(handTarget, 0.5);
             phoneGroupRef.current.scale.setScalar(baseScale);
             phoneGroupRef.current.rotation.set(
-              THREE.MathUtils.lerp(0.58, 0.46, cupFactor),
+              THREE.MathUtils.lerp(0.56, 0.44, cupFactor),
               handYaw,
-              0.04 * cupFactor
+              0.08 * cupFactor
             );
             lastPhoneWorldPosRef.current.copy(phoneGroupRef.current.position);
           }
         } else if (pMode === "stowing") {
-          // Switching to Typing/Wave: briskly tuck phone into pocket & hide cleanly before hands reach keyboard!
-          phoneAnimTRef.current = Math.min(1, phoneAnimTRef.current + dt / 0.26);
+          // Real arm + hand carry phone directly into right pocket over 0.30s -> disappears cleanly inside!
+          phoneAnimTRef.current = Math.min(1, phoneAnimTRef.current + dt / 0.28);
           const ease = phoneAnimTRef.current * phoneAnimTRef.current;
-          const cur = new THREE.Vector3().lerpVectors(
-            lastPhoneWorldPosRef.current,
-            pocketPos,
-            ease
-          );
-          phoneGroupRef.current.visible = phoneAnimTRef.current < 0.88;
-          phoneGroupRef.current.position.copy(cur);
+          const palmMidPocket = rightPalmHold.clone().lerp(pocketPos, ease);
+          phoneGroupRef.current.visible = phoneAnimTRef.current < 0.82;
+          phoneGroupRef.current.position.copy(palmMidPocket);
           phoneGroupRef.current.scale.setScalar(Math.max(0.05, (1 - ease * 0.9) * baseScale));
           phoneGroupRef.current.rotation.set(
-            THREE.MathUtils.lerp(0.46, 0.05, ease),
+            THREE.MathUtils.lerp(0.44, 0.05, ease),
             handYaw * (1 - ease),
-            THREE.MathUtils.lerp(0.04, -0.22, ease)
+            THREE.MathUtils.lerp(0.08, -0.22, ease)
           );
           if (phoneAnimTRef.current >= 1) {
             phoneModeRef.current = "hidden";

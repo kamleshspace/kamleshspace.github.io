@@ -45,7 +45,7 @@ export function TemoSoundDeckStage({
   // If user clicked a specific raw gallery screenshot thumbnail, showcase it on clean stage
   if (selectedGalleryImg) {
     return (
-      <div className="keep-white relative flex h-full w-full items-center justify-center bg-gradient-to-br from-[#eef2f8] via-[#ffffff] to-[#e6ecf8] p-4 sm:p-8">
+      <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-[#eef2f8] via-[#ffffff] to-[#e6ecf8] p-4 sm:p-8">
         <div
           className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#335ACF]/15 blur-2xl"
           aria-hidden="true"
@@ -63,7 +63,7 @@ export function TemoSoundDeckStage({
     // SLIDE 01: Light #EFEFEF + Blue Corner Waves + TEMOSOUND Cover + Hardware Photo
     case "cover":
       return (
-        <div className="keep-white relative flex h-full w-full items-center justify-between overflow-hidden bg-[#EFEFEF] px-5 sm:px-9 py-4">
+        <div className="relative flex h-full w-full items-center justify-between overflow-hidden bg-[#EFEFEF] px-5 sm:px-9 py-4">
           <img
             src="./assets/temosound-deck/image2.png"
             alt=""
@@ -99,7 +99,7 @@ export function TemoSoundDeckStage({
               <span className="rounded-md bg-white/90 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-[#1F2020] shadow-sm">
                 29°C · 92% RH
               </span>
-              <span className="rounded-md bg-[#335ACF] px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-white shadow-sm">
+              <span className="keep-white rounded-md bg-[#335ACF] px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold text-white shadow-sm">
                 1000+ Sirens
               </span>
             </div>
@@ -118,8 +118,8 @@ export function TemoSoundDeckStage({
     // SLIDE 03: Split Black Left Emblem + White Right Spec Canvas ("What is TEMOSOUND")
     case "what-is":
       return (
-        <div className="keep-white grid h-full w-full grid-cols-12 overflow-hidden bg-[#F6F7FB]">
-          <div className="col-span-5 relative flex flex-col items-center justify-center bg-[#09090b] p-4 sm:p-6">
+        <div className="grid h-full w-full grid-cols-12 overflow-hidden bg-[#F6F7FB]">
+          <div className="keep-white col-span-5 relative flex flex-col items-center justify-center bg-[#09090b] p-4 sm:p-6">
             <div className="w-[78%] max-w-[230px] overflow-hidden rounded-[22px] sm:rounded-[30px] bg-[#f5f5f5] p-3 sm:p-4 shadow-[0_16px_40px_rgba(0,0,0,0.6)]">
               <img
                 src="./assets/temosound-deck/image7.png"
@@ -137,7 +137,7 @@ export function TemoSoundDeckStage({
               <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-[#335ACF]">
                 System Overview
               </span>
-              <span className="rounded bg-[#335ACF] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-white">
+              <span className="keep-white rounded bg-[#335ACF] px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-white">
                 03
               </span>
             </div>
@@ -175,7 +175,7 @@ export function TemoSoundDeckStage({
     // SLIDE 05: Clean White Canvas — Bold Blue "Apps features" Left + Framed Phone Right
     case "apps-features":
       return (
-        <div className="keep-white relative flex h-full w-full items-center justify-between overflow-hidden bg-white px-5 sm:px-9 py-4">
+        <div className="relative flex h-full w-full items-center justify-between overflow-hidden bg-white px-5 sm:px-9 py-4">
           <div className="pointer-events-none absolute right-5 top-4 flex flex-col gap-1" aria-hidden="true">
             <span className="h-[2px] w-7 bg-[#335ACF]" />
             <span className="h-[2px] w-5 bg-[#335ACF]/60" />
@@ -223,7 +223,7 @@ export function TemoSoundDeckStage({
     // SLIDE 07: Clean White Canvas — 01-04 Cobalt Numbered Badges Left + Dual Phone Mockups Right
     case "smart-temp":
       return (
-        <div className="keep-white relative grid h-full w-full grid-cols-12 items-center overflow-hidden bg-white px-4 sm:px-8 py-4">
+        <div className="relative grid h-full w-full grid-cols-12 items-center overflow-hidden bg-white px-4 sm:px-8 py-4">
           <div className="col-span-7 space-y-2 sm:space-y-3 pr-2">
             <div>
               <h4
@@ -244,7 +244,7 @@ export function TemoSoundDeckStage({
                 { num: "04", title: "Status Indicators", desc: "Live Connected & Disconnected UI." },
               ].map((item) => (
                 <div key={item.num} className="flex items-start gap-1.5 sm:gap-2">
-                  <span className="flex h-5 w-5 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md bg-[#335ACF] text-[8px] sm:text-[11px] font-bold text-white shadow-sm">
+                  <span className="keep-white flex h-5 w-5 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md bg-[#335ACF] text-[8px] sm:text-[11px] font-bold text-white shadow-sm">
                     {item.num}
                   </span>
                   <div className="min-w-0">
@@ -284,7 +284,7 @@ export function TemoSoundDeckStage({
     // SLIDE 09: White Canvas — Crimson Accent + Phone Left + Wireless Announcement Copy Right
     case "wireless-mic":
       return (
-        <div className="keep-white relative grid h-full w-full grid-cols-12 items-center overflow-hidden bg-white px-4 sm:px-8 py-4">
+        <div className="relative grid h-full w-full grid-cols-12 items-center overflow-hidden bg-white px-4 sm:px-8 py-4">
           <div className="col-span-5 relative flex h-full items-center justify-center">
             <div
               className="pointer-events-none absolute -left-8 -bottom-10 h-44 w-44 sm:h-64 sm:w-64 rounded-full bg-[#AC373C]"
@@ -328,7 +328,7 @@ export function TemoSoundDeckStage({
     // SLIDE 10: Split Dark Left 3-Phone Showcase + White Right Copy ("Sound Library")
     case "sound-library":
       return (
-        <div className="keep-white grid h-full w-full grid-cols-12 overflow-hidden bg-white">
+        <div className="grid h-full w-full grid-cols-12 overflow-hidden bg-white">
           <div className="col-span-7 flex h-full items-center justify-center gap-1.5 sm:gap-2.5 bg-[#1F2020] px-2.5 sm:px-4 py-3">
             <PhoneMockupFrame
               src="./assets/temosound-deck/image17.jpeg"
@@ -357,7 +357,7 @@ export function TemoSoundDeckStage({
             </h4>
             <div className="h-[2px] w-14 bg-[#335ACF]" />
             <div className="flex items-start gap-2 pt-1">
-              <span className="flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded bg-[#335ACF] text-[9px] sm:text-[10px] font-bold text-white">
+              <span className="keep-white flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded bg-[#335ACF] text-[9px] sm:text-[10px] font-bold text-white">
                 01
               </span>
               <p
@@ -376,7 +376,7 @@ export function TemoSoundDeckStage({
     // SLIDE 11: Clean White Canvas — Radial Use-Case Wheel Left + Copy Right
     case "use-cases":
       return (
-        <div className="keep-white grid h-full w-full grid-cols-12 items-center overflow-hidden bg-white px-4 sm:px-7 py-3">
+        <div className="grid h-full w-full grid-cols-12 items-center overflow-hidden bg-white px-4 sm:px-7 py-3">
           <div className="col-span-6 flex h-full items-center justify-center">
             <img
               src="./assets/temosound-deck/image20.png"
@@ -414,7 +414,7 @@ export function TemoSoundDeckStage({
     // SLIDE 12: Clean White Canvas — Magenta #F41460 Card Left + Bilingual Phone Right
     case "text-announce":
       return (
-        <div className="keep-white relative grid h-full w-full grid-cols-12 items-center overflow-hidden bg-white px-4 sm:px-8 py-4">
+        <div className="relative grid h-full w-full grid-cols-12 items-center overflow-hidden bg-white px-4 sm:px-8 py-4">
           <div className="col-span-7 space-y-2 sm:space-y-3 pr-2">
             <div>
               <h4
@@ -426,7 +426,7 @@ export function TemoSoundDeckStage({
               </h4>
               <div className="mt-1 h-[2px] w-16 bg-[#335ACF]" />
             </div>
-            <div className="rounded-xl sm:rounded-2xl bg-[#F41460] p-3 sm:p-4 text-white shadow-[0_12px_28px_rgba(244,20,96,0.28)]">
+            <div className="keep-white rounded-xl sm:rounded-2xl bg-[#F41460] p-3 sm:p-4 text-white shadow-[0_12px_28px_rgba(244,20,96,0.28)]">
               <p
                 className={`leading-relaxed font-medium ${
                   expanded ? "text-xs sm:text-sm" : "text-[8.5px] sm:text-[11.5px]"
@@ -454,7 +454,7 @@ export function TemoSoundDeckStage({
     // SLIDE 13: White Header Top + Cobalt #335ACF Bottom Stage with 6 Framed Mobile Screens
     case "earlier-ui":
       return (
-        <div className="keep-white relative flex h-full w-full flex-col justify-between overflow-hidden bg-white">
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-white">
           <div className="flex flex-col items-start justify-center pt-2.5 sm:pt-3.5 pl-4 pr-28 text-left">
             <h4
               className={`font-display font-extrabold text-[#1F2020] ${
@@ -489,7 +489,7 @@ export function TemoSoundDeckStage({
             ))}
           </div>
 
-          <div className="flex shrink-0 items-center justify-center bg-[#335ACF] px-4 py-1.5 sm:py-2.5 text-center">
+          <div className="keep-white flex shrink-0 items-center justify-center bg-[#335ACF] px-4 py-1.5 sm:py-2.5 text-center">
             <p
               className={`max-w-2xl leading-snug font-medium text-white ${
                 expanded ? "text-xs sm:text-sm" : "text-[7.5px] sm:text-[9.5px] md:text-[10.5px]"

@@ -144,6 +144,7 @@ function speakHindiGreeting(enabled: boolean) {
 
 function stopSpeech() {
   retainedUtterance = null;
+  gameAudio.stopGreetingTrack();
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     try {
       window.speechSynthesis.cancel();
@@ -301,22 +302,26 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     setShowThroneScreen(true);
     setIsSpeaking(true);
 
-    // ~1.05s after EVERY open: play greeting sound + strong male Hindi greeting
+    // ~1.0s after EVERY open: play real Deep-Male Hindi MP3 greeting (with Web Speech fallback)
     voiceTimerRef.current = window.setTimeout(() => {
       if (soundEnabledRef.current) {
         gameAudio.waveHelloSound();
-        speakHindiGreeting(true);
+        gameAudio.playGreetingTrack().then((played) => {
+          if (!played && soundEnabledRef.current) {
+            speakHindiGreeting(true);
+          }
+        });
       }
-    }, 1050);
+    }, 950);
 
-    speakTimerRef.current = window.setTimeout(() => setIsSpeaking(false), 3800);
+    speakTimerRef.current = window.setTimeout(() => setIsSpeaking(false), 9200);
 
-    // Keep Waving visible smoothly for 5.8s unless user taps/hovers input sooner
+    // Keep Waving visible warmly during spoken greeting (~8.5s), unless user taps/hovers input sooner
     wavePhaseTimerRef.current = window.setTimeout(() => {
       if (!isInputFocusedRef.current && !throneActiveRef.current) {
         switchToPhoneStandby();
       }
-    }, 5800);
+    }, 8500);
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();

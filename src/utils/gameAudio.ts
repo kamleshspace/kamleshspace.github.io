@@ -2,6 +2,8 @@
 class GameSoundEngine {
   private ctx: AudioContext | null = null;
   private noiseBuf: AudioBuffer | null = null;
+  private greetingAudio: HTMLAudioElement | null = null;
+  private greetingUnlocked = false;
   public muted = false;
 
   private getCtx(): AudioContext | null {
@@ -188,9 +190,72 @@ class GameSoundEngine {
     this.playTone(960 * jitter, 0.022, "sine", 0.03, 480, 0);
   }
 
+  /** Prepare & gesture-unlock the pre-generated Male Hindi MP3 greeting track synchronously on click */
+  prepareGreetingTrack() {
+    if (typeof window === "undefined") return;
+    try {
+      if (!this.greetingAudio) {
+        this.greetingAudio = new Audio("./assets/audio/avatar-greeting.mp3");
+        this.greetingAudio.preload = "auto";
+      }
+      const el = this.greetingAudio;
+      el.pause();
+      el.currentTime = 0;
+      if (!this.greetingUnlocked) {
+        // Silent instant gesture unlock so delayed 1s playback works reliably on Chrome, Android & iOS
+        el.muted = true;
+        const p = el.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            el.pause();
+            el.currentTime = 0;
+            el.muted = this.muted;
+            this.greetingUnlocked = true;
+          }).catch(() => {
+            el.muted = this.muted;
+          });
+        }
+      }
+    } catch {
+      // Safe fallback
+    }
+  }
+
+  /** Play the real Deep-Male Hindi Voice Greeting MP3 (returns true if HTML5 playback started) */
+  async playGreetingTrack(): Promise<boolean> {
+    if (this.muted || typeof window === "undefined") return false;
+    try {
+      if (!this.greetingAudio) {
+        this.greetingAudio = new Audio("./assets/audio/avatar-greeting.mp3");
+        this.greetingAudio.preload = "auto";
+      }
+      const el = this.greetingAudio;
+      el.pause();
+      el.currentTime = 0;
+      el.muted = false;
+      el.volume = 1.0;
+      await el.play();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  stopGreetingTrack() {
+    try {
+      if (this.greetingAudio) {
+        this.greetingAudio.pause();
+        this.greetingAudio.currentTime = 0;
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
   /** Unlock Web Audio + Web Speech API synchronously inside direct button click */
   unlock() {
     this.getCtx();
+    this.prepareGreetingTrack();
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
         window.speechSynthesis.getVoices();
