@@ -566,62 +566,77 @@ html[data-theme="light"] .custom-cursor-dot {
   }
 }
 
-section.section-shell[data-scroll-3d="wait"] > * {
+section.section-shell[data-scroll3d="wait"] > * {
   opacity: 0;
   transform: perspective(1200px) translate3d(0, 44px, -65px) rotateX(10deg) scale(0.955);
 }
 
-section.section-shell[data-scroll-3d="enter"] > * {
-  animation: enter-3d-section 0.85s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+section.section-shell[data-scroll3d="enter"] > * {
+  transform-style: preserve-3d;
+  animation: enter-3d-section 0.72s cubic-bezier(0.22, 1.15, 0.36, 1) both;
 }
 
-section.section-shell[data-scroll-3d="enter"] > *:nth-child(2) {
-  animation-delay: 85ms;
+section.section-shell[data-scroll3d="enter"] > *:nth-child(2) {
+  animation-delay: 75ms;
 }
 
-section.section-shell[data-scroll-3d="enter"] > *:nth-child(3) {
-  animation-delay: 160ms;
+section.section-shell[data-scroll3d="enter"] > *:nth-child(3) {
+  animation-delay: 140ms;
 }
 
-section.section-shell[data-scroll-3d="enter"] .glass-panel,
-section.section-shell[data-scroll-3d="enter"] .surface-stage {
-  animation: enter-3d-card-right 0.88s cubic-bezier(0.22, 1.15, 0.36, 1) 70ms both;
+section.section-shell[data-scroll3d="enter"] .glass-panel,
+section.section-shell[data-scroll3d="enter"] .surface-stage {
+  animation: enter-3d-card-right 0.78s cubic-bezier(0.22, 1.15, 0.36, 1) 60ms both;
 }
 
-/* Professional Once-Only 3D Heading Flip Entrance (h2 & h3 across all sections) */
+/* Signature 360-Degree Studio Photo-Frame Style Flip for Headings on Downward Scroll */
 @keyframes heading-3d-flip {
   0% {
-    opacity: 0;
-    transform: perspective(1000px) rotateX(-86deg) rotateY(-6deg) translate3d(0, 18px, -28px) scale(0.95);
+    transform: perspective(1100px) translate3d(0, 6px, 0) rotateY(0deg) rotateX(0deg) scale(1);
+    filter: brightness(1);
   }
-  56% {
-    opacity: 1;
-    transform: perspective(1000px) rotateX(15deg) rotateY(3deg) translate3d(0, -3px, 12px) scale(1.018);
+  20% {
+    transform: perspective(1100px) translate3d(0, -4px, 42px) rotateY(72deg) rotateX(5deg) scale(1.05);
+    filter: brightness(1.1);
   }
-  82% {
-    transform: perspective(1000px) rotateX(-4deg) rotateY(-1deg) translate3d(0, 1px, 0) scale(1);
+  50% {
+    transform: perspective(1100px) translate3d(0, -7px, 68px) rotateY(180deg) rotateX(-3deg) scale(1.08);
+    filter: brightness(1.22);
+  }
+  80% {
+    transform: perspective(1100px) translate3d(0, -3px, 32px) rotateY(292deg) rotateX(3deg) scale(1.035);
+    filter: brightness(1.1);
   }
   100% {
-    opacity: 1;
-    transform: none;
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateY(360deg) rotateX(0deg) scale(1);
+    filter: brightness(1);
   }
 }
 
-section.section-shell [data-heading-3d="wait"] {
-  opacity: 0;
-  transform: perspective(1000px) rotateX(-86deg) translate3d(0, 18px, -28px);
+section.section-shell [data-heading3d="wait"] {
+  will-change: transform;
+  backface-visibility: visible;
 }
 
-section.section-shell [data-heading-3d="flip"] {
+section.section-shell [data-heading3d="flip"] {
   transform-origin: center center;
-  animation: heading-3d-flip 0.85s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+  backface-visibility: visible;
+  will-change: transform;
+  animation: heading-3d-flip 1.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+section.section-shell[data-scroll3d="enter"] [data-heading3d="flip"] {
+  animation-delay: 200ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  section.section-shell[data-scroll-3d="wait"] > *,
-  section.section-shell [data-heading-3d="wait"] {
+  section.section-shell[data-scroll3d="wait"] > *,
+  section.section-shell [data-heading3d="wait"] {
     opacity: 1;
     transform: none;
+  }
+  section.section-shell [data-heading3d="flip"] {
+    animation: none !important;
   }
   .marquee-track,
   .eq-bar {

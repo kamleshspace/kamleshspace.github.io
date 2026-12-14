@@ -100,6 +100,10 @@ export function App() {
         }
       });
 
+      let lastScrollY = window.scrollY;
+      let isScrollingDown = false;
+      const flipTimers: number[] = [];
+
       const io = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -109,30 +113,54 @@ export function App() {
             if (sec.dataset.scroll3d === "done") return;
 
             sec.dataset.scroll3d = "enter";
-            window.setTimeout(() => {
+            const timer = window.setTimeout(() => {
               sec.dataset.scroll3d = "done";
-            }, 1050);
+            }, 900);
+            flipTimers.push(timer);
           });
         },
-        { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
+        { threshold: 0.02, rootMargin: "0px 0px -4% 0px" }
       );
 
-      const headingIo = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const hd = entry.target as HTMLElement;
-            headingIo.unobserve(hd);
-            if (hd.dataset.heading3d === "done") return;
+      const triggerDownwardHeadingFlips = () => {
+        const currY = window.scrollY;
+        const delta = currY - lastScrollY;
+        if (Math.abs(delta) > 0.5) {
+          isScrollingDown = delta > 0;
+          lastScrollY = currY;
+        }
+        if (!isScrollingDown) return;
 
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        headings.forEach((hd) => {
+          if (hd.dataset.heading3d !== "wait") return;
+          const rect = hd.getBoundingClientRect();
+          // Skip past off-screen headings above viewport during fast anchor jumps
+          if (rect.bottom < 0) {
+            hd.dataset.heading3d = "done";
+            return;
+          }
+          // Trigger once when scrolling downward and heading enters visible frame from below
+          if (rect.top <= vh * 0.85 && rect.bottom >= 16) {
             hd.dataset.heading3d = "flip";
-            window.setTimeout(() => {
+            const doneTimer = window.setTimeout(() => {
               hd.dataset.heading3d = "done";
-            }, 920);
-          });
-        },
-        { threshold: 0.15, rootMargin: "0px 0px -4% 0px" }
-      );
+            }, 1350);
+            flipTimers.push(doneTimer);
+          }
+        });
+      };
+
+      const onNativeScroll = () => triggerDownwardHeadingFlips();
+      const onWheelDir = (e: WheelEvent) => {
+        if (Math.abs(e.deltaY) > 1) {
+          isScrollingDown = e.deltaY > 0;
+        }
+      };
+
+      window.addEventListener("scroll", onNativeScroll, { passive: true });
+      window.addEventListener("wheel", onWheelDir, { passive: true });
+      lenis?.on("scroll", triggerDownwardHeadingFlips);
 
       sections.forEach((sec) => {
         if (sec.dataset.scroll3d === "wait") {
@@ -140,17 +168,13 @@ export function App() {
         }
       });
 
-      headings.forEach((hd) => {
-        if (hd.dataset.heading3d === "wait") {
-          headingIo.observe(hd);
-        }
-      });
-
       return () => {
+        window.removeEventListener("scroll", onNativeScroll);
+        window.removeEventListener("wheel", onWheelDir);
+        flipTimers.forEach((t) => window.clearTimeout(t));
         if (rafTick) gsap.ticker.remove(rafTick);
         lenis?.destroy();
         io.disconnect();
-        headingIo.disconnect();
         ScrollTrigger.getAll().forEach((st) => st.kill());
       };
     }
