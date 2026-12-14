@@ -77,10 +77,6 @@ export function App() {
         document.querySelectorAll<HTMLElement>("section.section-shell")
       );
 
-      const headings = Array.from(
-        document.querySelectorAll<HTMLElement>("section.section-shell h2, section.section-shell h3")
-      );
-
       sections.forEach((sec) => {
         const rect = sec.getBoundingClientRect();
         // Mark sections below the initial viewport fold to animate in 3D once on scroll entry
@@ -91,18 +87,7 @@ export function App() {
         }
       });
 
-      headings.forEach((hd) => {
-        const rect = hd.getBoundingClientRect();
-        if (rect.top > window.innerHeight * 0.92) {
-          hd.dataset.heading3d = "wait";
-        } else {
-          hd.dataset.heading3d = "done";
-        }
-      });
-
-      let lastScrollY = window.scrollY;
-      let isScrollingDown = false;
-      const flipTimers: number[] = [];
+      const timers: number[] = [];
 
       const io = new IntersectionObserver(
         (entries) => {
@@ -116,51 +101,11 @@ export function App() {
             const timer = window.setTimeout(() => {
               sec.dataset.scroll3d = "done";
             }, 900);
-            flipTimers.push(timer);
+            timers.push(timer);
           });
         },
         { threshold: 0.02, rootMargin: "0px 0px -4% 0px" }
       );
-
-      const triggerDownwardHeadingFlips = () => {
-        const currY = window.scrollY;
-        const delta = currY - lastScrollY;
-        if (Math.abs(delta) > 0.5) {
-          isScrollingDown = delta > 0;
-          lastScrollY = currY;
-        }
-        if (!isScrollingDown) return;
-
-        const vh = window.innerHeight || document.documentElement.clientHeight;
-        headings.forEach((hd) => {
-          if (hd.dataset.heading3d !== "wait") return;
-          const rect = hd.getBoundingClientRect();
-          // Skip past off-screen headings above viewport during fast anchor jumps
-          if (rect.bottom < 0) {
-            hd.dataset.heading3d = "done";
-            return;
-          }
-          // Trigger once when scrolling downward and heading enters visible frame from below
-          if (rect.top <= vh * 0.85 && rect.bottom >= 16) {
-            hd.dataset.heading3d = "flip";
-            const doneTimer = window.setTimeout(() => {
-              hd.dataset.heading3d = "done";
-            }, 1350);
-            flipTimers.push(doneTimer);
-          }
-        });
-      };
-
-      const onNativeScroll = () => triggerDownwardHeadingFlips();
-      const onWheelDir = (e: WheelEvent) => {
-        if (Math.abs(e.deltaY) > 1) {
-          isScrollingDown = e.deltaY > 0;
-        }
-      };
-
-      window.addEventListener("scroll", onNativeScroll, { passive: true });
-      window.addEventListener("wheel", onWheelDir, { passive: true });
-      lenis?.on("scroll", triggerDownwardHeadingFlips);
 
       sections.forEach((sec) => {
         if (sec.dataset.scroll3d === "wait") {
@@ -169,9 +114,7 @@ export function App() {
       });
 
       return () => {
-        window.removeEventListener("scroll", onNativeScroll);
-        window.removeEventListener("wheel", onWheelDir);
-        flipTimers.forEach((t) => window.clearTimeout(t));
+        timers.forEach((t) => window.clearTimeout(t));
         if (rafTick) gsap.ticker.remove(rafTick);
         lenis?.destroy();
         io.disconnect();
