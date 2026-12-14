@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RANGOZA clothing brand kit</title>
+<meta name="claude:search" content="A Gen Z focused Indian streetwear brand kit under the invented name RANGOZA. Animated paisley logo, logo variants, palette, patterns, flip-able 3D T-shirt mockups with desi slogans, sticker sheet, neck label, hang tag, shopping bag, mailer box, social post and glowing shop sign. Indigo, turmeric and sindoor red on ivory.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind:wght@400;600&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7EFDD;--fg:#14112B;--card:#fffaf0;--line:#e3d6b8;--mut:#5d5670;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1030;--fg:#F7EFDD;--card:#161a47;--line:#2a2f6b;--mut:#b4b0d0}}
+:root[data-theme="dark"]{--bg:#0D1030;--fg:#F7EFDD;--card:#161a47;--line:#2a2f6b;--mut:#b4b0d0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.6 Hind,system-ui,sans-serif}
+h1,h2{font-family:'Rozha One',Georgia,serif;font-weight:400;margin:0}
+.hero{position:relative;background:#1B2559;color:#F7EFDD;overflow:hidden;padding:56px max(24px,5vw) 0}
+.hero .in{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px;max-width:1180px;margin:0 auto}
+.hero h1{font-size:clamp(64px,13vw,150px);line-height:1.1;opacity:0;animation:up 1s 1.8s forwards}
+.hero p{font-size:19px;max-width:40ch;margin:8px 0 28px;opacity:0;animation:up 1s 2.2s forwards}
+.hero svg{width:100%;max-width:460px;margin:0 auto;display:block}
+.spin{animation:spin 80s linear infinite;transform-origin:50% 50%}
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 2.2s ease-out forwards}
+.fd{opacity:0;animation:fd .8s 1.9s forwards}
+.mq{border-top:1px solid #ffffff33;margin-top:8px;overflow:hidden;white-space:nowrap;padding:12px 0;font-weight:600;letter-spacing:.08em}
+.mq div{display:inline-block;animation:mq 26s linear infinite}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes fd{to{opacity:1}}@keyframes up{from{transform:translateY(16px)}to{opacity:1;transform:none}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes fl{0%,100%{opacity:1}46%{opacity:.35}48%{opacity:1}52%{opacity:.5}54%{opacity:1}}
+.bd{display:flex;flex-wrap:wrap;opacity:0;animation:up 1s 2.6s forwards}.bd span{background:#F2A900;color:#14112B;border-radius:99px;padding:3px 14px;font-weight:600;margin:0 8px 10px 0;transform:rotate(-3deg);transition:transform .25s}.bd span:nth-child(2){background:#D13B2E;color:#F7EFDD;transform:rotate(2deg)}.bd span:nth-child(3){background:#F7EFDD;transform:rotate(-1deg)}.bd span:hover{transform:rotate(4deg) scale(1.08)}.sk{transition:transform .25s;transform-box:fill-box;transform-origin:center}.sk:hover{transform:scale(1.12) rotate(5deg)}.neon{animation:fl 5s infinite}
+main{max-width:1180px;margin:0 auto;padding:0 max(20px,4vw)}
+section{padding:56px 0 8px}
+h2{font-size:clamp(32px,5vw,50px);margin-bottom:6px}
+.sub{color:var(--mut);max-width:62ch;margin:0 0 24px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.tile{border-radius:14px;display:grid;place-items:center;padding:26px;min-height:190px}
+.tile svg{width:100%;max-width:280px}
+.sw{display:flex;flex-wrap:wrap;gap:12px}
+.sw div{flex:1 1 150px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.sw i{display:block;height:80px}.sw b{display:block;padding:8px 12px 0;font-weight:600}.sw span{display:block;padding:0 12px 10px;color:var(--mut);font-size:14px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+figure>svg{width:100%;height:auto;border-radius:8px}
+figcaption{color:var(--mut);font-size:14px}
+.flip{perspective:1100px;cursor:pointer;outline-offset:4px}
+.flip .in{position:relative;transition:transform .9s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .bk{position:absolute;inset:0;transform:rotateY(180deg)}
+.flip svg{width:100%;height:auto;display:block}
+.flip:hover .f:not(.bk) svg{transform:rotate(-1.2deg);transition:transform .5s}
+.glow{background:#0d0f2b}
+footer{max-width:1180px;margin:56px auto 40px;padding:0 max(20px,4vw);color:var(--mut);font-size:14px}
+@media (max-width:760px){.hero .in{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.dr{stroke-dashoffset:0}.fd,.hero h1,.hero p,.bd{opacity:1}}
+@media print{svg,.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<div><h1>रंगोज़ा</h1><p>Desi roots, group-chat energy. A made-up streetwear label for Gen Z that mixes block-print heritage with loud, shareable style.</p><div class="bd"><span>Chai &gt; everything</span><span>Jugaad mode: ON</span><span>Shaadi fit check</span></div></div>
+<svg id="hero" viewBox="0 0 400 400" role="img" aria-label="Animated paisley logo"></svg>
+</div><div class="mq"><div id="mq"></div></div></header>
+
+<main>
+<section><h2>Logo</h2><p class="sub">The mark is still the buta (paisley) drawn as one continuous thread, a nod to the dyer and the weaver. The look is made for Gen Z: bold, loud and easy to slap on a tee, a bottle or a laptop.</p><div class="grid" id="logos"></div></section>
+<section><h2>Colour</h2><p class="sub">Dye-house colours: indigo, turmeric and sindoor on ivory cloth.</p><div class="sw" id="sw"></div></section>
+<section><h2>Type and patterns</h2><div class="grid" id="pat"></div></section>
+<section><h2>Apparel</h2><p class="sub">Tap a tee to flip it and see the back print.</p><div class="grid" id="tees"></div></section>
+<section><h2>Labels and packaging</h2><div class="grid" id="pack"></div></section>
+<section><h2>Stickers</h2><p class="sub">Sticker drops for laptops, bottles and packaging. Hover to wiggle.</p><div class="grid" id="stk"></div></section>
+<section><h2>Social and shop</h2><div class="grid" id="soc"></div></section>
+</main>
+<footer>RANGOZA is an invented name for this project, and slogans are sample text. Mockups are vector renders with fabric folds and paper texture, not photographs. Use Export → PDF to print the sheet.</footer>
+
+<script>
+var n=0,C={ind:'#1B2559',hal:'#F2A900',sin:'#D13B2E',ivo:'#F7EFDD',pea:'#0F7A74',ink:'#14112B'};
+var P='M54 6C86 18 94 56 74 80C60 96 30 96 22 74C16 56 32 44 48 48C62 52 60 68 48 66C42 65 41 59 46 57';
+function mx(c,k){var v=parseInt(c.slice(1),16),t=k<0?0:255,p=Math.abs(k);return 'rgb('+[v>>16,v>>8&255,v&255].map(function(a){return Math.round(a+(t-a)*p)}).join()+')'}
+function mk(fg,ac,sw){return '<path d="'+P+'" fill="none" stroke="'+fg+'" stroke-width="'+(sw||5)+'" stroke-linecap="round"/><path d="M50 15C74 26 80 50 66 66" fill="none" stroke="'+ac+'" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="60" cy="34" r="4" fill="'+ac+'"/><circle cx="73" cy="52" r="2.6" fill="'+fg+'"/><circle cx="38" cy="70" r="3" fill="'+ac+'"/>'}
+function lm(fg,ac,x,y,s){return '<g transform="translate('+x+' '+y+') scale('+s+')">'+mk(fg,ac)+'</g>'}
+function mand(r,col,o){var s='';for(var i=0;i<12;i++)s+='<ellipse cx="0" cy="'+(-r*.62)+'" rx="'+(r*.13)+'" ry="'+(r*.34)+'" transform="rotate('+i*30+')" fill="none" stroke="'+col+'" stroke-width="1.6"/><circle cx="0" cy="'+(-r*.96)+'" r="2.2" fill="'+col+'" transform="rotate('+(i*30+15)+')"/>';return '<g opacity="'+(o||1)+'"><circle r="'+r*.2+'" fill="none" stroke="'+col+'" stroke-width="1.6"/><circle r="'+r+'" fill="none" stroke="'+col+'" stroke-width="1.2"/>'+s+'</g>'}
+function T(x,y,s,f,t,o){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="'+(o||'Hind,sans-serif')+'" font-weight="600" font-size="'+s+'" fill="'+f+'" letter-spacing="'+(o?0:s*.5)+'">'+t+'</text>'}
+var RZ="'Rozha One',serif";
+function lock(fg,ac){return '<svg viewBox="0 0 380 110">'+lm(fg,ac,0,4,1)+'<text x="112" y="64" font-family="'+RZ+'" font-size="56" fill="'+fg+'">रंगोज़ा</text><text x="114" y="92" font-family="Hind,sans-serif" font-weight="600" font-size="15" letter-spacing="9" fill="'+fg+'">RANGOZA</text></svg>'}
+function stack(fg,ac){return '<svg viewBox="0 0 260 230">'+lm(fg,ac,80,0,1)+T(130,166,56,fg,'रंगोज़ा',RZ)+T(132,196,14,fg,'RANGOZA')+T(130,220,9,ac,'DESI DRIP')+'</svg>'}
+function stamp(fg,ac){n++;return '<svg viewBox="0 0 200 200"><defs><path id="cp'+n+'" d="M100 100m-72 0a72 72 0 1 1 144 0a72 72 0 1 1 -144 0"/></defs><circle cx="100" cy="100" r="94" fill="none" stroke="'+fg+'" stroke-width="2"/><circle cx="100" cy="100" r="50" fill="none" stroke="'+ac+'" stroke-width="1" stroke-dasharray="2 4"/><text font-family="Hind,sans-serif" font-weight="600" font-size="15" letter-spacing="5.2" fill="'+fg+'"><textPath href="#cp'+n+'">RANGOZA ✦ DESI DRIP ✦ MADE IN BHARAT ✦ </textPath></text>'+lm(fg,ac,64,62,.72)+'</svg>'}
+function arch(bg,fg,ac){return '<svg viewBox="0 0 200 200" style="max-width:130px"><path d="M40 190V92Q40 24 100 24Q160 24 160 92V190Z" fill="'+bg+'"/><path d="M52 180V94Q52 38 100 38Q148 38 148 94V180Z" fill="none" stroke="'+ac+'" stroke-width="1.5"/><text x="100" y="150" text-anchor="middle" font-family="'+RZ+'" font-size="92" fill="'+fg+'">र</text></svg>'}
+var $=function(i){return document.getElementById(i)};
+
+$('hero').innerHTML='<g class="spin" transform-origin="200 200">'+'<g transform="translate(200 200)">'+mand(190,'#F2A900',.28)+'</g></g><g transform="translate(70 70) scale(2.6)"><path class="dr" pathLength="1" d="'+P+'" fill="none" stroke="#F7EFDD" stroke-width="3.4" stroke-linecap="round"/><g class="fd"><path d="M50 15C74 26 80 50 66 66" fill="none" stroke="#F2A900" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="60" cy="34" r="4" fill="#F2A900"/><circle cx="73" cy="52" r="2.6" fill="#F7EFDD"/><circle cx="38" cy="70" r="3" fill="#D13B2E"/></g></g>';
+$('mq').innerHTML=Array(8).join('Desi drip ✦ ड्रिप भी, देसी भी ✦ Jugaad mode on ✦ Chai > everything ✦ ');
+
+var L=[[C.ind,C.ivo,C.hal],[C.ivo,C.ind,C.sin],[C.hal,C.ink,C.sin],[C.sin,C.ivo,C.hal]],h='';
+L.forEach(function(a,i){h+='<div class="tile" style="background:'+a[0]+'">'+(i%2?stack(a[1],a[2]):lock(a[1],a[2]))+'</div>'});
+h+='<div class="tile" style="background:'+C.ivo+';border:1px solid var(--line)">'+stamp(C.ind,C.sin)+'</div><div class="tile" style="background:'+C.ink+'">'+arch(C.hal,C.ind,C.ink)+'</div>';
+$('logos').innerHTML=h;
+$('sw').innerHTML=[['Neel indigo',C.ind],['Haldi turmeric',C.hal],['Sindoor red',C.sin],['Peacock teal',C.pea],['Ivory cloth',C.ivo],['Kaajal ink',C.ink]].map(function(c){return '<div><i style="background:'+c[1]+'"></i><b>'+c[0]+'</b><span>'+c[1]+'</span></div>'}).join('');
+
+function pj(id,fg){return '<pattern id="'+id+'" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 3L37 20L20 37L3 20Z" fill="none" stroke="'+fg+'" stroke-width="1.3"/><path d="M20 11L29 20L20 29L11 20Z" fill="none" stroke="'+fg+'" stroke-width="1"/><circle cx="20" cy="20" r="2.4" fill="'+fg+'"/><circle cx="0" cy="0" r="2.4" fill="'+fg+'"/><circle cx="40" cy="0" r="2.4" fill="'+fg+'"/><circle cx="0" cy="40" r="2.4" fill="'+fg+'"/><circle cx="40" cy="40" r="2.4" fill="'+fg+'"/></pattern>'}
+function pb(id,fg,ac){return '<pattern id="'+id+'" width="60" height="60" patternUnits="userSpaceOnUse"><g transform="scale(.42) translate(8 8)">'+mk(fg,ac,6)+'</g><g transform="translate(30 30) scale(.42) translate(8 8)">'+mk(fg,ac,6)+'</g></pattern>'}
+function pd(id,fg){return '<pattern id="'+id+'" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="5" fill="none" stroke="'+fg+'" stroke-width="1.4"/><circle cx="15" cy="15" r="1.6" fill="'+fg+'"/><circle cx="0" cy="0" r="1.6" fill="'+fg+'"/><circle cx="30" cy="0" r="1.6" fill="'+fg+'"/><circle cx="0" cy="30" r="1.6" fill="'+fg+'"/><circle cx="30" cy="30" r="1.6" fill="'+fg+'"/></pattern>'}
+function pat(bg,def,id,cap){return '<figure><svg viewBox="0 0 300 160"><defs>'+def+'</defs><rect width="300" height="160" rx="8" fill="'+bg+'"/><rect width="300" height="160" rx="8" fill="url(#'+id+')"/></svg><figcaption>'+cap+'</figcaption></figure>'}
+$('pat').innerHTML='<figure><div style="font-family:'+RZ+';font-size:52px;line-height:1.1">रंगोज़ा ऐ आ</div><div style="font-family:'+RZ+';font-size:30px;margin-top:6px">Rozha One</div><p style="margin:6px 0 0;color:var(--mut)">Rozha One for the logo, headlines and big tee prints, in Devanagari and Latin. Hind for labels, body copy and tags.</p></figure>'+pat(C.ind,pj('p1',C.hal),'p1','Jaali lattice, for boxes and tissue paper')+pat(C.ivo,pb('p2',C.ind,C.sin),'p2','Buta repeat, for linings and bags')+pat(C.sin,pd('p3',C.ivo),'p3','Rangoli dots, for tapes and stickers');
+
+var TP=function(b){return 'M130 30L60 62L8 140L58 176L96 146V410Q200 424 304 410V146L342 176L392 140L340 62L270 30Q200 '+(b?46:74)+' 130 30Z'};
+function tee(c,art,b){var i='t'+(++n),dk=mx(c,-.3),lt=mx(c,.22),d=TP(b),fo=function(p,o,w,col){return '<path d="'+p+'" stroke="'+(col||'#000')+'" stroke-opacity="'+o+'" stroke-width="'+w+'"/>'};
+return '<svg viewBox="0 0 400 450"><defs><linearGradient id="'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+lt+'"/><stop offset=".5" stop-color="'+c+'"/><stop offset="1" stop-color="'+dk+'"/></linearGradient><filter id="'+i+'b"><feGaussianBlur stdDeviation="7"/></filter><filter id="'+i+'n"><feTurbulence baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/></filter><clipPath id="'+i+'c"><path d="'+d+'"/></clipPath></defs><ellipse cx="200" cy="434" rx="140" ry="9" fill="#000" opacity=".28" filter="url(#'+i+'b)"/><path d="'+d+'" fill="url(#'+i+')"/><g clip-path="url(#'+i+'c)">'+(b?'':'<path d="M130 30Q200 -2 270 30Q200 74 130 30Z" fill="'+dk+'"/>')+'<g>'+art+'</g><rect width="400" height="450" filter="url(#'+i+'n)"/><g filter="url(#'+i+'b)" fill="none" stroke-linecap="round">'+fo('M112 210Q135 290 118 380',.2,16)+fo('M290 220Q268 300 286 392',.18,16)+fo('M160 250Q200 292 250 262',.14,14,'#fff')+fo('M96 150Q118 210 96 244',.32,12)+fo('M304 150Q282 210 304 244',.32,12)+fo('M150 42L106 104',.22,18,'#fff')+fo('M252 44L296 104',.12,16,'#fff')+fo('M110 402Q200 420 292 402',.28,14)+'</g></g><path d="M130 30Q200 '+(b?46:74)+' 270 30" fill="none" stroke="'+dk+'" stroke-width="11"/><path d="M130 27Q200 '+(b?43:71)+' 270 27" fill="none" stroke="'+lt+'" stroke-opacity=".45" stroke-width="1.5"/><path d="M127 38Q200 '+(b?54:82)+' 273 38" fill="none" stroke="#fff" stroke-opacity=".4" stroke-dasharray="3 3"/><g fill="none" stroke="#fff" stroke-opacity=".3" stroke-dasharray="3 3"><path d="M18 140L64 170M382 140L336 170M96 410Q200 424 304 410"/></g></svg>'}
+var fr={ind:T(200,214,12,C.ivo,'RANGOZA')+lm(C.hal,C.ivo,158,112,.84),ivo:T(200,226,86,C.sin,'जुगाड़',RZ)+T(200,150,11,C.ind,'JUGAAD MODE: ON')+'<path d="M140 256H260" stroke="'+C.hal+'" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/>',hal:'<g transform="translate(200 188)">'+mand(66,C.ind)+'</g>'+T(200,288,12,C.ind,'DESI DRIP'),sin:T(200,196,82,C.hal,'DESI',"Anton,sans-serif")+T(200,276,82,C.ivo,'DRIP',"Anton,sans-serif")+lm(C.hal,C.ivo,170,284,.6)},
+bk=function(a,b){return '<g transform="translate(200 0)"><g transform="translate(-72 96) scale(1.44)">'+mk(a,b,5)+'</g></g>'+T(200,300,14,a,'DESI DRIP')+lm(a,b,184,66,.32)};
+function flip(c,k,a,b,cap){return '<figure><div class="flip" onclick="this.classList.toggle(\'on\')" onkeydown="if(event.key==\'Enter\')this.classList.toggle(\'on\')" tabindex="0" role="button" aria-label="Flip T-shirt"><div class="in"><div class="f">'+tee(c,fr[k])+'</div><div class="f bk">'+tee(c,bk(a,b),1)+'</div></div></div><figcaption>'+cap+'</figcaption></figure>'}
+$('tees').innerHTML=flip(C.ind,'ind',C.hal,C.ivo,'Indigo tee, chest mark')+flip(C.ivo,'ivo',C.ind,C.sin,'Ivory tee, “Jugaad” block print')+flip(C.hal,'hal',C.ink,C.sin,'Turmeric tee, mandala print')+flip(C.sin,'sin',C.hal,C.ivo,'Sindoor tee, “Desi Drip” boxy fit');
+
+function kraft(i){return '<filter id="'+i+'"><feTurbulence baseFrequency=".7" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 .22 0"/></filter>'}
+var tag='<figure><svg viewBox="0 0 200 330"><defs>'+kraft('kt')+'</defs><path d="M100 4C90 60 70 100 100 142" fill="none" stroke="#D13B2E" stroke-width="2.5"/><path d="M30 120H170V318H30Z" fill="#C8A474"/><path d="M30 120H170V318H30Z" filter="url(#kt)"/><path d="M30 120L70 120L30 160Z" fill="none"/><circle cx="100" cy="140" r="7" fill="#e9dcc0" stroke="#7a5b2e"/>'+lm(C.ind,C.sin,72,162,.56)+T(100,236,26,C.ind,'रंगोज़ा',RZ)+T(100,256,8,C.ind,'RANGOZA')+T(100,276,7.5,C.sin,'100% COTTON  ·  MADE IN INDIA')+'<g fill="'+C.ind+'">'+Array(26).join('x').split('').map(function(_,j){return '<rect x="'+(62+j*3)+'" y="288" width="'+(j%3?1:2)+'" height="18"/>'}).join('')+'</g></svg><figcaption>Hang tag on kraft card</figcaption></figure>';
+var lab='<figure><svg viewBox="0 0 260 150"><defs><pattern id="wv" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 2H4" stroke="#fff" stroke-opacity=".08"/><path d="M2 0V4" stroke="#000" stroke-opacity=".12"/></pattern><filter id="lbs"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity=".35"/></filter></defs><rect x="20" y="20" width="220" height="110" rx="4" fill="'+C.ind+'" filter="url(#lbs)"/><rect x="20" y="20" width="220" height="110" rx="4" fill="url(#wv)"/><rect x="28" y="28" width="204" height="94" rx="2" fill="none" stroke="'+C.ivo+'" stroke-width="1.4" stroke-dasharray="4 3"/>'+lm(C.hal,C.ivo,42,44,.6)+T(150,76,36,C.ivo,'रंगोज़ा',RZ)+T(150,96,10,C.ivo,'RANGOZA')+T(150,114,7,C.hal,'DESI DRIP')+'</svg><figcaption>Woven neck label</figcaption></figure>';
+var bag='<figure><svg viewBox="0 0 300 360"><defs>'+kraft('kb')+pj('pbg',C.hal)+'<linearGradient id="bs" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".25" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><filter id="bb"><feGaussianBlur stdDeviation="6"/></filter></defs><ellipse cx="150" cy="346" rx="100" ry="8" fill="#000" opacity=".3" filter="url(#bb)"/><path d="M100 90C100 20 200 20 200 90" fill="none" stroke="#7a5b2e" stroke-width="5"/><rect x="40" y="86" width="220" height="256" fill="'+C.ind+'"/><rect x="40" y="86" width="220" height="256" fill="url(#pbg)" opacity=".18"/><rect x="40" y="86" width="220" height="256" filter="url(#kb)"/><path d="M40 86H260L250 100H50Z" fill="#000" opacity=".25"/><rect x="40" y="86" width="220" height="256" fill="url(#bs)"/>'+lm(C.ivo,C.hal,106,126,.88)+T(150,248,40,C.ivo,'रंगोज़ा',RZ)+T(152,272,11,C.ivo,'RANGOZA')+T(150,300,8,C.hal,'DESI DRIP')+'</svg><figcaption>Shopping bag</figcaption></figure>';
+var box='<figure><svg viewBox="0 0 360 280"><defs>'+pj('pbx',C.ivo)+'<filter id="bxs"><feGaussianBlur stdDeviation="7"/></filter></defs><ellipse cx="190" cy="258" rx="150" ry="10" fill="#000" opacity=".3" filter="url(#bxs)"/><polygon points="30,96 110,56 340,56 260,96" fill="'+mx(C.ind,.25)+'"/><polygon points="260,96 340,56 340,200 260,240" fill="'+mx(C.ind,-.35)+'"/><rect x="30" y="96" width="230" height="144" fill="'+C.ind+'"/><rect x="30" y="96" width="230" height="144" fill="url(#pbx)" opacity=".14"/><polygon points="30,96 110,56 340,56 260,96" fill="url(#pbx)" opacity=".1"/>'+lm(C.hal,C.ivo,60,118,.7)+T(172,168,44,C.ivo,'रंगोज़ा',RZ)+T(172,192,10,C.ivo,'RANGOZA')+'<path d="M30 218H260" stroke="'+C.sin+'" stroke-width="5"/>'+T(145,232,7,C.ivo,'OPEN CAREFULLY, WEAR PROUDLY')+'</svg><figcaption>Mailer box</figcaption></figure>';
+$('pack').innerHTML=tag+lab+bag+box;
+
+var ig='<figure><svg viewBox="0 0 400 400"><defs>'+pj('pig',C.hal)+'</defs><rect width="400" height="400" rx="6" fill="'+C.sin+'"/><rect width="400" height="400" fill="url(#pig)" opacity=".15"/><circle cx="270" cy="210" r="140" fill="'+C.hal+'"/><g transform="translate(150 80) scale(.62)">'+tee(C.ind,fr.ind).replace('<svg viewBox="0 0 400 450">','<svg viewBox="0 0 400 450" width="400" height="450">')+'</g><text x="26" y="86" font-family="'+RZ+'" font-size="44" fill="'+C.ivo+'">Desi</text><text x="26" y="134" font-family="'+RZ+'" font-size="44" fill="'+C.ivo+'">drip.</text>'+T(80,372,12,C.ivo,'@rangoza.co')+lm(C.ivo,C.hal,320,320,.55)+'</svg><figcaption>Social post</figcaption></figure>';
+var shop='<figure style="grid-column:1/-1" class="glow"><svg viewBox="0 0 640 260"><defs><pattern id="br" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#1a1e4d"/><path d="M0 10H40M20 0V10M0 10V20M40 10V20" stroke="#0d0f2b" stroke-width="2"/></pattern><filter id="gl"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="640" height="260" fill="url(#br)"/><path d="M180 260V110Q180 40 320 40Q460 40 460 110V260Z" fill="#0d0f2b" stroke="'+C.hal+'" stroke-width="3"/><g class="neon" filter="url(#gl)">'+T(320,130,66,C.hal,'रंगोज़ा',RZ)+T(322,160,14,C.sin,'RANGOZA')+lm(C.hal,C.sin,288,52,.34)+'</g><rect x="226" y="176" width="188" height="84" fill="#F2A90022"/><rect x="60" y="150" width="80" height="110" fill="#F2A90018"/><rect x="500" y="150" width="80" height="110" fill="#F2A90018"/></svg><figcaption style="color:#b4b0d0">Shop front at night, sign flickers like neon</figcaption></figure>';
+$('soc').innerHTML=ig+shop;
+function sg(x,y,r,b){return '<g transform="translate('+x+' '+y+') rotate('+r+')"><g class="sk">'+b+'</g></g>'}
+var W='stroke="#fff" stroke-width="12" paint-order="stroke" stroke-linejoin="round"',AN="Anton,sans-serif";
+function star(R,r,k){var p=[];for(var i=0;i<k*2;i++){var a=Math.PI*i/k,d=i%2?r:R;p.push((d*Math.sin(a)).toFixed(1)+','+(-d*Math.cos(a)).toFixed(1))}return p.join(' ')}
+$('stk').innerHTML='<figure style="grid-column:1/-1"><svg viewBox="0 0 680 330"><defs><filter id="shd"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-opacity=".4"/></filter></defs><rect width="680" height="330" rx="8" fill="#14112B"/><g filter="url(#shd)">'+
+sg(95,100,-8,'<circle r="62" fill="'+C.sin+'" '+W+'/>'+T(0,-2,38,C.ivo,'DESI',AN)+T(0,36,38,C.hal,'DRIP',AN)+lm(C.ivo,C.hal,-13,-54,.26))+
+sg(255,95,10,'<circle r="58" fill="'+C.ind+'" '+W+'/><circle r="42" fill="'+C.ivo+'"/><circle r="28" fill="#2f7fd0"/><circle r="14" fill="#0b0a14"/><circle cx="-5" cy="-5" r="4" fill="#fff" opacity=".7"/>')+
+sg(430,105,-6,'<path d="M-46 -26H46L38 32Q35 52 18 52H-18Q-35 52 -38 32Z" fill="'+C.hal+'" '+W+'/><circle cx="52" cy="2" r="16" fill="none" stroke="'+C.hal+'" stroke-width="9"/><path d="M-18 -40Q-8 -52 -18 -64M4 -40Q14 -52 4 -64M26 -40Q36 -52 26 -64" fill="none" stroke="'+C.ivo+'" stroke-width="4" stroke-linecap="round"/><rect x="-66" y="62" width="132" height="30" rx="15" fill="'+C.ind+'" '+W+'/>'+T(0,82,10,C.ivo,'CHAI > ALL'))+
+sg(580,100,8,'<rect x="-56" y="-56" width="112" height="112" rx="26" fill="'+C.ivo+'" '+W+'/>'+lm(C.ind,C.sin,-38,-38,.76))+
+sg(165,250,4,'<rect x="-100" y="-26" width="200" height="52" rx="26" fill="'+C.hal+'" '+W+'/>'+T(0,9,24,C.ink,'JUGAAD MODE: ON',AN))+
+sg(390,250,-4,'<polygon points="'+star(66,52,14)+'" fill="'+C.pea+'" '+W+'/>'+T(0,-2,26,C.ivo,'सीधा',RZ)+T(0,30,26,C.hal,'देसी',RZ))+
+sg(560,250,-9,'<rect x="-84" y="-30" width="168" height="60" rx="14" fill="'+C.ivo+'" '+W+'/>'+T(0,10,32,C.sin,'RANGOZA',AN))+
+'</g></svg><figcaption style="color:var(--mut)">Die-cut sticker sheet</figcaption></figure>';
+
+</script>
+</body>
+</html>
