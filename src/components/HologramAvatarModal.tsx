@@ -62,38 +62,88 @@ const INITIAL_MESSAGES: ChatMessage[] = [
 
 const POSE_LABELS: Record<AvatarPoseName, string> = {
   wave: "Waving Hello",
-  "sitting-typing": "Typing on Keyboard",
-  "standing-texting": "Using iPhone",
+  "sitting-typing": "Typing Response",
+  "standing-texting": "Using Phone",
 };
 
 const HINDI_GREETING_SPEECH =
-  "हेलो, मैं कमलेश का अवतार हूँ, आप कुछ भी टाइप करके पूछ सकते हो मुझसे।";
+  "हेलो, मैं कमलेश का अवतार हूँ। आप मुझे पोर्टफोलियो और कमलेश के रिज़्यूमे, सीवी के बारे में कुछ भी पूछ सकते हैं, और उनके के.एस. स्पेस के बारे में भी सब कुछ पूछ सकते हैं।";
+
+// Retained reference prevents Chrome/Android GC from cutting off Web Speech mid-sentence
+let retainedUtterance: SpeechSynthesisUtterance | null = null;
+
+function pickStrongMaleHindiVoice(voices: SpeechSynthesisVoice[]): {
+  voice: SpeechSynthesisVoice | null;
+  isExplicitMale: boolean;
+} {
+  const isFemale = (n: string) =>
+    /swara|kalpana|lekha|heera|priya|aditi|raveena|neerja|female|woman|girl|zira|hazel|susan/i.test(
+      n
+    );
+  const isMale = (n: string) =>
+    /madhur|hemant|prabhat|ravi|rishabh|arjun|male|man|david|mark|george|rishi/i.test(n);
+
+  const hiVoices = voices.filter((v) => v.lang.toLowerCase().startsWith("hi"));
+  const inVoices = voices.filter((v) => v.lang.toLowerCase().includes("in"));
+
+  const hiMale = hiVoices.find((v) => isMale(v.name) && !isFemale(v.name));
+  if (hiMale) return { voice: hiMale, isExplicitMale: true };
+
+  const hiNeutral = hiVoices.find((v) => !isFemale(v.name));
+  if (hiNeutral) return { voice: hiNeutral, isExplicitMale: false };
+
+  const inMale = inVoices.find((v) => isMale(v.name) && !isFemale(v.name));
+  if (inMale) return { voice: inMale, isExplicitMale: true };
+
+  if (hiVoices[0]) return { voice: hiVoices[0], isExplicitMale: false };
+
+  const anyMale = voices.find((v) => isMale(v.name) && !isFemale(v.name));
+  if (anyMale) return { voice: anyMale, isExplicitMale: true };
+
+  return { voice: null, isExplicitMale: false };
+}
 
 function speakHindiGreeting(enabled: boolean) {
   if (!enabled || typeof window === "undefined" || !("speechSynthesis" in window)) return;
   try {
     const synth = window.speechSynthesis;
     synth.cancel();
-    const utter = new SpeechSynthesisUtterance(HINDI_GREETING_SPEECH);
-    utter.lang = "hi-IN";
-    utter.rate = 0.96;
-    utter.pitch = 1.0;
-    utter.volume = 0.95;
 
-    const voices = synth.getVoices();
-    const hiVoice =
-      voices.find((v) => v.lang.toLowerCase().startsWith("hi")) ||
-      voices.find((v) => /hindi|हिन्दी|swara|madhur|hemant|kalpana|google हिन्दी/i.test(v.name)) ||
-      voices.find((v) => v.lang.toLowerCase().includes("in"));
-    if (hiVoice) utter.voice = hiVoice;
+    const triggerSpeak = () => {
+      try {
+        if (synth.paused) synth.resume();
+        const utter = new SpeechSynthesisUtterance(HINDI_GREETING_SPEECH);
+        utter.lang = "hi-IN";
+        utter.rate = 0.94;
+        utter.volume = 1.0;
 
-    synth.speak(utter);
+        const { voice, isExplicitMale } = pickStrongMaleHindiVoice(synth.getVoices());
+        if (voice) utter.voice = voice;
+        // Authoritative masculine register even when fallback OS voice is neutral/high
+        utter.pitch = isExplicitMale ? 0.85 : 0.65;
+
+        retainedUtterance = utter;
+        utter.onend = () => {
+          if (retainedUtterance === utter) retainedUtterance = null;
+        };
+        utter.onerror = () => {
+          if (retainedUtterance === utter) retainedUtterance = null;
+        };
+        synth.speak(utter);
+      } catch {
+        // Ignore restricted speech environments cleanly
+      }
+    };
+
+    // Short delay after cancel() prevents Chrome from dropping back-to-back repeated clicks
+    window.setTimeout(triggerSpeak, 65);
   } catch {
     // Ignore restricted speech environments cleanly
   }
 }
 
 function stopSpeech() {
+  retainedUtterance = null;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     try {
       window.speechSynthesis.cancel();
@@ -131,6 +181,8 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
   const poseSoundLoopRef = useRef<number | null>(null);
   const throneActiveRef = useRef(false);
   const soundEnabledRef = useRef(true);
+  const isInputFocusedRef = useRef(false);
+  const blurTimerRef = useRef<number | null>(null);
 
   throneActiveRef.current = throneActive;
   soundEnabledRef.current = soundEnabled;
@@ -146,6 +198,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
       wavePhaseTimerRef,
       replyLeadTimerRef,
       poseSoundLoopRef,
+      blurTimerRef,
     ].forEach((ref) => {
       if (ref.current !== null) {
         window.clearTimeout(ref.current);
@@ -248,19 +301,21 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     setShowThroneScreen(true);
     setIsSpeaking(true);
 
-    // 1.25s after opening: play friendly wave chime & Hindi spoken greeting!
+    // ~1.05s after EVERY open: play greeting sound + strong male Hindi greeting
     voiceTimerRef.current = window.setTimeout(() => {
       if (soundEnabledRef.current) {
         gameAudio.waveHelloSound();
         speakHindiGreeting(true);
       }
-    }, 1250);
+    }, 1050);
 
     speakTimerRef.current = window.setTimeout(() => setIsSpeaking(false), 3800);
 
-    // Keep friendly Waving visible smoothly for 5.8s, then pull iPhone out of pocket
+    // Keep Waving visible smoothly for 5.8s unless user taps/hovers input sooner
     wavePhaseTimerRef.current = window.setTimeout(() => {
-      switchToPhoneStandby();
+      if (!isInputFocusedRef.current && !throneActiveRef.current) {
+        switchToPhoneStandby();
+      }
     }, 5800);
 
     const onKey = (e: KeyboardEvent) => {
@@ -329,33 +384,43 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     }
   }, [messages, open]);
 
-  // Hover on typing box or typing -> Chair + Keyboard Typing pose; Send & finish -> Stand holding iPhone
+  // Tapping, clicking, focusing, or hovering typing bar ALWAYS raises Chair + Keyboard (Mobile & Desktop)
+  const activateTypingChairNow = () => {
+    if (!open) return;
+    if (blurTimerRef.current) {
+      window.clearTimeout(blurTimerRef.current);
+      blurTimerRef.current = null;
+    }
+    if (wavePhaseTimerRef.current) {
+      window.clearTimeout(wavePhaseTimerRef.current);
+      wavePhaseTimerRef.current = null;
+    }
+    switchToTypingChair();
+  };
+
   const handleTypingZoneHover = (hovering: boolean) => {
-    if (!open || isSpeaking) return;
+    if (!open) return;
     if (hovering) {
-      if (wavePhaseTimerRef.current) {
-        window.clearTimeout(wavePhaseTimerRef.current);
-        wavePhaseTimerRef.current = null;
-      }
-      switchToTypingChair();
-    } else if (!inputValue.trim() && throneActiveRef.current) {
+      activateTypingChairNow();
+    } else if (!perf.isTouch && !isInputFocusedRef.current && !inputValue.trim() && !isSpeaking && throneActiveRef.current) {
       switchToPhoneStandby();
     }
+  };
+
+  const handleInputFocus = () => {
+    isInputFocusedRef.current = true;
+    activateTypingChairNow();
+  };
+
+  const handleInputBlur = () => {
+    isInputFocusedRef.current = false;
   };
 
   const handleInputChange = (val: string) => {
     setInputValue(val);
     setTypingPulse((p) => (p + 1) % 1000);
     if (soundEnabled) gameAudio.keyClickSound();
-
-    if (wavePhaseTimerRef.current) {
-      window.clearTimeout(wavePhaseTimerRef.current);
-      wavePhaseTimerRef.current = null;
-    }
-
-    if (val.trim().length > 0) {
-      switchToTypingChair();
-    }
+    activateTypingChairNow();
   };
 
   const askAvatar = (rawText: string) => {
@@ -690,6 +755,9 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
                   isLight={isLight}
                   anisotropy={perf.anisotropy}
                   bodySyncRef={bodySyncRef}
+                  onPhoneStow={() => {
+                    if (soundEnabledRef.current) gameAudio.phoneStowSound();
+                  }}
                   onReady={() => setAvatarReady(true)}
                   onFailed={() => setAvatarFailed(true)}
                 />
@@ -755,8 +823,13 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
 
           <form
             onSubmit={handleSubmit}
-            onPointerEnter={() => handleTypingZoneHover(true)}
-            onPointerLeave={() => handleTypingZoneHover(false)}
+            onPointerEnter={() => {
+              if (!perf.isTouch) handleTypingZoneHover(true);
+            }}
+            onPointerLeave={() => {
+              if (!perf.isTouch) handleTypingZoneHover(false);
+            }}
+            onClick={() => activateTypingChairNow()}
             className={`flex shrink-0 items-center gap-2 border-t px-3 py-2.5 sm:px-4 ${
               isLight ? "border-slate-200 bg-slate-50/90" : "border-white/10 bg-black/35"
             }`}
@@ -765,7 +838,9 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
               ref={inputRef}
               type="text"
               value={inputValue}
-              onFocus={() => handleTypingZoneHover(true)}
+              onFocus={handleInputFocus}
+              onBlur={handleInputBlur}
+              onClick={() => handleInputFocus()}
               onChange={(e) => handleInputChange(e.target.value)}
               placeholder="Ask about Kamlesh's projects, skills, games, resume, or CV..."
               aria-label="Ask Kamlesh Avatar AI a question"

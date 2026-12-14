@@ -38,6 +38,11 @@ export function App() {
     gameAudio.unlock();
     gameAudio.uiButtonClick();
     gameAudio.hologramIgnition();
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      // Ignore speech pre-cancel fallback
+    }
     setAvatarOpen(true);
   };
 

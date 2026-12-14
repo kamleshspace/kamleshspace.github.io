@@ -99,8 +99,8 @@ export const OWNER = {
     "mailto:kamlesh3100kumar@gmail.com?subject=Creative%20Collaboration%20%E2%80%94%20Kamlesh%20Kumar%20Portfolio&body=Hi%20Kamlesh%2C%0A%0AI%20explored%20your%20portfolio%20and%20would%20love%20to%20connect%20regarding%20a%20project%20%2F%20opportunity.%0A%0ARegards%2C",
   portrait: "./assets/temosound-ppt/image3.jpeg",
   logo: "./assets/ks-logo.png",
-  cvPdf: "./assets/resume/Kamlesh-Kumar-CV-2026.pdf",
-  resumePdf: "./assets/resume/Kamlesh-Kumar-Resume-2026.pdf",
+  cvPdf: "./assets/resume/Kamlesh-Professional-CV.pdf",
+  resumePdf: "./assets/resume/Kamlesh-Resume.pdf",
   profileBio:
     "I combine AI Prompt Engineering, Graphic & Brand Design, and AI Motion Video workflows to craft practical, visually clean digital solutions. Through independent builds and freelance creative work, I connect modern generative technology with clear visual hierarchy and reliable execution.",
   portfolioNote:

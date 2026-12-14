@@ -33,18 +33,20 @@ export function ContactSection() {
                 href={OWNER.cvPdf}
                 target="_blank"
                 rel="noreferrer"
+                title="Kamlesh Professional CV"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-purple-400/35 bg-white/5 px-5 py-3 text-sm font-medium text-white transition hover:bg-purple-500/20"
               >
-                <FileText className="h-4 w-4 text-purple-300" /> Full CV (PDF)
+                <FileText className="h-4 w-4 text-purple-300" /> Kamlesh Professional CV
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
               <a
                 href={OWNER.resumePdf}
                 target="_blank"
                 rel="noreferrer"
+                title="Kamlesh Resume"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-slate-200 transition hover:bg-white/10"
               >
-                1-Page Resume <ArrowUpRight className="h-3.5 w-3.5" />
+                Kamlesh Resume <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>

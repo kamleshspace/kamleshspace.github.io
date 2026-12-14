@@ -1,6 +1,7 @@
-// Lightweight Web Audio API retro/tactile sound synthesizer (no external audio assets needed)
+// Lightweight Web Audio API tactile sound synthesizer (no external audio assets needed)
 class GameSoundEngine {
   private ctx: AudioContext | null = null;
+  private noiseBuf: AudioBuffer | null = null;
   public muted = false;
 
   private getCtx(): AudioContext | null {
@@ -16,6 +17,20 @@ class GameSoundEngine {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  private getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.noiseBuf && this.noiseBuf.sampleRate === ctx.sampleRate) {
+      return this.noiseBuf;
+    }
+    const len = Math.floor(ctx.sampleRate * 0.04);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+    }
+    this.noiseBuf = buf;
+    return buf;
   }
 
   private playTone(
@@ -37,7 +52,7 @@ class GameSoundEngine {
       osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
     }
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -85,20 +100,15 @@ class GameSoundEngine {
     });
   }
 
-  /** Powerful sci-fi hologram projector power-up + spark charge + harmonic lock */
+  /** Powerful sci-fi hologram projector power-up + spark charge */
   hologramIgnition() {
     const ctx = this.getCtx();
     if (!ctx) return;
-    // Layer 1: Deep resonant projector turbine surge
-    this.playTone(58, 0.72, "sawtooth", 0.075, 195, 0);
-    this.playTone(110, 0.85, "sine", 0.11, 260, 0.04);
-    // Layer 2: Crisp energy beam shimmer & spark charge
-    this.playTone(640, 0.36, "triangle", 0.06, 1480, 0.14);
-    this.playTone(980, 0.28, "sine", 0.055, 2120, 0.32);
-    // Layer 3: Futuristic chord lock-in as pieces solidify
-    this.playTone(329.63, 0.48, "triangle", 0.07, undefined, 0.58);
-    this.playTone(440.0, 0.55, "sine", 0.085, undefined, 0.68);
-    this.playTone(659.25, 0.75, "sine", 0.08, undefined, 0.78);
+    this.playTone(58, 0.65, "sawtooth", 0.065, 195, 0);
+    this.playTone(110, 0.72, "sine", 0.095, 260, 0.04);
+    this.playTone(640, 0.3, "triangle", 0.05, 1480, 0.12);
+    this.playTone(329.63, 0.42, "triangle", 0.06, undefined, 0.48);
+    this.playTone(440.0, 0.48, "sine", 0.075, undefined, 0.56);
   }
 
   /** Clean soft power-down whoosh when returning to portfolio */
@@ -106,22 +116,18 @@ class GameSoundEngine {
     this.playTone(520, 0.24, "sine", 0.07, 130, 0);
   }
 
-  /** Dramatic overhead portal + metallic gold Throne materialization sound */
+  /** Ergonomic Chair + Mechanical Desk materialization chime */
   throneSummonSound() {
     const ctx = this.getCtx();
     if (!ctx) return;
-    // Deep portal surge + golden metallic lock
-    this.playTone(68, 0.65, "sawtooth", 0.06, 140, 0);
-    this.playTone(220, 0.45, "triangle", 0.08, 440, 0.08);
-    this.playTone(523.25, 0.35, "sine", 0.08, undefined, 0.34);
-    this.playTone(659.25, 0.45, "sine", 0.085, undefined, 0.46);
-    this.playTone(783.99, 0.62, "triangle", 0.08, undefined, 0.58);
+    this.playTone(74, 0.45, "sawtooth", 0.045, 145, 0);
+    this.playTone(260, 0.3, "triangle", 0.065, 480, 0.05);
+    this.playTone(523.25, 0.28, "sine", 0.07, undefined, 0.2);
   }
 
-  /** Soft shimmer sound when Throne dissolves into standing texting idle */
+  /** Soft shimmer sound when Chair vanishes */
   throneVanishSound() {
-    this.playTone(660, 0.38, "sine", 0.055, 210, 0);
-    this.playTone(440, 0.32, "triangle", 0.045, 160, 0.08);
+    this.playTone(580, 0.3, "sine", 0.045, 190, 0);
   }
 
   /** Tactile futuristic button feedback chime */
@@ -131,32 +137,67 @@ class GameSoundEngine {
 
   /** Friendly futuristic harmonic greeting chord while waving */
   waveHelloSound() {
-    this.playTone(440, 0.22, "sine", 0.05, 587.33, 0);
-    this.playTone(587.33, 0.26, "triangle", 0.045, 783.99, 0.09);
+    this.playTone(440, 0.2, "sine", 0.04, 587.33, 0);
+    this.playTone(587.33, 0.22, "triangle", 0.035, 783.99, 0.08);
   }
 
-  /** Crisp mechanical keyboard key click synced with typing hands */
+  /** Authentic Cherry MX Blue Mechanical Switch Click-Jacket Snap + Bottom-Out Clack */
   keyClickSound() {
-    const jitter = 0.88 + Math.random() * 0.26;
-    this.playTone(170 * jitter, 0.032, "triangle", 0.052, 82, 0);
-    this.playTone(1450 * jitter, 0.018, "sine", 0.025, 620, 0);
+    const ctx = this.getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const pitchVar = 0.92 + Math.random() * 0.16;
+
+    // 1. Signature crisp MX Blue Click-Jacket Snap (~3.2kHz bandpass transient)
+    const src = ctx.createBufferSource();
+    src.buffer = this.getNoiseBuffer(ctx);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(3250 * pitchVar, now);
+    bp.Q.setValueAtTime(2.6, now);
+    const clickGain = ctx.createGain();
+    clickGain.gain.setValueAtTime(0.001, now);
+    clickGain.gain.linearRampToValueAtTime(0.16, now + 0.002);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
+    src.connect(bp);
+    bp.connect(clickGain);
+    clickGain.connect(ctx.destination);
+    src.start(now);
+    src.stop(now + 0.025);
+
+    // 2. High crisp click ping
+    this.playTone(2850 * pitchVar, 0.011, "square", 0.022, 1650 * pitchVar, 0);
+    // 3. Keycap bottom-out housing thock 11ms later
+    this.playTone(210 * pitchVar, 0.028, "triangle", 0.055, 88 * pitchVar, 0.011);
   }
 
-  /** Pocket draw & phone wake lock chime when pulling out iPhone */
+  /** Pocket draw & screen wake chime when pulling phone out of pocket */
   phoneDrawSound() {
-    this.playTone(280, 0.14, "sine", 0.05, 540, 0);
-    this.playTone(880, 0.12, "triangle", 0.04, 1320, 0.08);
+    this.playTone(280, 0.14, "sine", 0.048, 540, 0);
+    this.playTone(880, 0.12, "triangle", 0.038, 1320, 0.08);
   }
 
-  /** Soft subtle glass-screen thumb tap while texting on iPhone */
+  /** Soft downward zip/tuck when sliding phone back into pocket */
+  phoneStowSound() {
+    this.playTone(620, 0.16, "sine", 0.04, 210, 0);
+  }
+
+  /** Soft subtle glass-screen thumb tap while texting on phone */
   phoneTextTapSound() {
     const jitter = 0.92 + Math.random() * 0.18;
-    this.playTone(960 * jitter, 0.022, "sine", 0.032, 480, 0);
+    this.playTone(960 * jitter, 0.022, "sine", 0.03, 480, 0);
   }
 
-  /** Unlock audio context cleanly during direct button click gesture */
+  /** Unlock Web Audio + Web Speech API synchronously inside direct button click */
   unlock() {
     this.getCtx();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.getVoices();
+      } catch {
+        // Ignore
+      }
+    }
   }
 }
 

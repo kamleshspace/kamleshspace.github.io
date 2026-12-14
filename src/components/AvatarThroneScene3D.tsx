@@ -283,6 +283,7 @@ export function AvatarThroneEnvironment({
   const keyPulseIntensityRef = useRef(0);
   const prevPulseRef = useRef(typingPulse);
   const dummyMat = useMemo(() => new THREE.Object3D(), []);
+  const { viewport, size } = useThree();
 
   const screenTex = useMemo(() => {
     const t = createFrontScreenTexture();
@@ -393,8 +394,12 @@ export function AvatarThroneEnvironment({
     if (throneGroupRef.current) {
       throneGroupRef.current.visible = tp > 0.02;
       const eased = tp * tp * (3 - 2 * tp);
-      throneGroupRef.current.position.y = THREE.MathUtils.lerp(-0.36, 0, eased);
-      throneGroupRef.current.scale.setScalar(0.8 + eased * 0.2);
+      const aspect = size.width / Math.max(size.height, 1);
+      const baseScale = aspect < 0.85 ? 0.88 : viewport.width < 4.5 ? 0.92 : 1;
+      const activeScale = (0.82 + eased * 0.18) * baseScale;
+      const floorCompY = -1.14 * (1 - activeScale);
+      throneGroupRef.current.position.y = THREE.MathUtils.lerp(-0.34 + floorCompY, floorCompY, eased);
+      throneGroupRef.current.scale.setScalar(activeScale);
     }
 
     // Align upright Cyber-Executive Chair cleanly behind Kamlesh's typing spine
@@ -731,6 +736,7 @@ export function RiggedAvatarDirector({
   isLight,
   anisotropy,
   bodySyncRef,
+  onPhoneStow,
   onReady,
   onFailed,
 }: {
@@ -740,6 +746,7 @@ export function RiggedAvatarDirector({
   isLight: boolean;
   anisotropy: number;
   bodySyncRef: MutableRefObject<AvatarBodySync>;
+  onPhoneStow?: () => void;
   onReady: () => void;
   onFailed: () => void;
 }) {
@@ -755,12 +762,17 @@ export function RiggedAvatarDirector({
   const footBoneRef = useRef<THREE.Bone | null>(null);
   const rightHandBoneRef = useRef<THREE.Bone | null>(null);
   const leftHandBoneRef = useRef<THREE.Bone | null>(null);
+  const rightPalmBoneRef = useRef<THREE.Bone | null>(null);
+  const leftPalmBoneRef = useRef<THREE.Bone | null>(null);
   const phoneGroupRef = useRef<THREE.Group>(null);
   const autoYawRef = useRef<number>(-Math.PI / 2);
 
-  // Smooth pocket-draw animation when entering "standing-texting"
-  const phoneDrawProgressRef = useRef(0);
-  const wasTextingRef = useRef(false);
+  // Full physical Pocket-Out -> Palm-Grip -> Pocket-In state machine
+  const phoneModeRef = useRef<"hidden" | "drawing" | "held" | "stowing">("hidden");
+  const phoneAnimTRef = useRef(0);
+  const lastPhoneWorldPosRef = useRef(new THREE.Vector3(0, -0.05, 0.25));
+  const onPhoneStowRef = useRef(onPhoneStow);
+  onPhoneStowRef.current = onPhoneStow;
 
   const holoUniformsRef = useRef({
     uTime: { value: 0 },
@@ -899,6 +911,8 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
         let footBone: THREE.Object3D | null = null;
         let rightHandBone: THREE.Object3D | null = null;
         let leftHandBone: THREE.Object3D | null = null;
+        let rightPalmBone: THREE.Object3D | null = null;
+        let leftPalmBone: THREE.Object3D | null = null;
 
         charRoot.traverse((obj) => {
           const anyObj = obj as THREE.Mesh;
@@ -917,6 +931,8 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
           if (!footBone && n.includes("leftfoot")) footBone = obj;
           if (!rightHandBone && n.endsWith("righthand")) rightHandBone = obj;
           if (!leftHandBone && n.endsWith("lefthand")) leftHandBone = obj;
+          if (!rightPalmBone && n.includes("righthandmiddle1")) rightPalmBone = obj;
+          if (!leftPalmBone && n.includes("lefthandmiddle1")) leftPalmBone = obj;
         });
 
         headBoneRef.current = headBone as THREE.Bone | null;
@@ -927,6 +943,8 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
         footBoneRef.current = footBone as THREE.Bone | null;
         rightHandBoneRef.current = rightHandBone as THREE.Bone | null;
         leftHandBoneRef.current = leftHandBone as THREE.Bone | null;
+        rightPalmBoneRef.current = rightPalmBone as THREE.Bone | null;
+        leftPalmBoneRef.current = leftPalmBone as THREE.Bone | null;
 
         charRoot.updateMatrixWorld(true);
         const rawBox = new THREE.Box3().setFromObject(charRoot);
@@ -1022,7 +1040,7 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
     };
   }, [anisotropy]);
 
-  // Crossfade smoothly whenever pose switches
+  // Crossfade smoothly whenever pose switches & trigger physical Pocket-Draw / Pocket-Stow
   useEffect(() => {
     const prevKey = currentPoseRef.current;
     const nextAction = actionsRef.current[pose];
@@ -1034,11 +1052,15 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
       }
       currentPoseRef.current = pose;
     }
-    if (pose === "standing-texting" && !wasTextingRef.current) {
-      wasTextingRef.current = true;
-      phoneDrawProgressRef.current = 0;
-    } else if (pose !== "standing-texting") {
-      wasTextingRef.current = false;
+    if (pose === "standing-texting") {
+      if (phoneModeRef.current === "hidden" || phoneModeRef.current === "stowing") {
+        phoneModeRef.current = "drawing";
+        phoneAnimTRef.current = 0;
+      }
+    } else if (phoneModeRef.current === "drawing" || phoneModeRef.current === "held") {
+      phoneModeRef.current = "stowing";
+      phoneAnimTRef.current = 0;
+      onPhoneStowRef.current?.();
     }
   }, [pose]);
 
@@ -1140,41 +1162,86 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
       }
       bodySyncRef.current.valid = true;
 
-      // Pocket-Draw -> Cupped-Hands Pro iPhone synced 100% with real RightHand & LeftHand proximity
-      if (phoneGroupRef.current) {
-        const isTexting = currentPoseRef.current === "standing-texting";
-        phoneGroupRef.current.visible = isTexting;
-        if (isTexting && bodySyncRef.current.valid) {
-          const rHand = bodySyncRef.current.rightHandPos;
-          const lHand = bodySyncRef.current.leftHandPos;
-          const handDist = rHand.distanceTo(lHand);
-          // Blend smoothly from Right Palm (during pocket pull) into Cupped Mid-Hands once hands meet
-          const cupFactor = 1 - THREE.MathUtils.smoothstep(handDist, 0.16, 0.34);
+      // Real Palm-Locked Grip + Pocket-Out & Back-In-Pocket Physics State Machine
+      if (phoneGroupRef.current && bodySyncRef.current.valid) {
+        const hips = bodySyncRef.current.hipsPos;
+        // Right thigh pocket rim position relative to torso facing camera
+        const pocketPos = new THREE.Vector3(hips.x - 0.17, hips.y - 0.12, hips.z + 0.04);
 
-          const rightPalmAnchor = new THREE.Vector3(
-            rHand.x - 0.015,
-            rHand.y + 0.045,
-            rHand.z + 0.048
-          );
-          const midHandsAnchor = new THREE.Vector3(
-            (lHand.x + rHand.x) * 0.5 + 0.01,
-            (lHand.y + rHand.y) * 0.5 + 0.03,
-            (lHand.z + rHand.z) * 0.5 + 0.056
-          );
-          const targetAnchor = rightPalmAnchor.lerp(midHandsAnchor, cupFactor);
+        const rPalm = new THREE.Vector3();
+        const lPalm = new THREE.Vector3();
+        if (rightPalmBoneRef.current) {
+          rightPalmBoneRef.current.getWorldPosition(rPalm);
+        } else {
+          rPalm.copy(bodySyncRef.current.rightHandPos);
+        }
+        if (leftPalmBoneRef.current) {
+          leftPalmBoneRef.current.getWorldPosition(lPalm);
+        } else {
+          lPalm.copy(bodySyncRef.current.leftHandPos);
+        }
 
-          phoneDrawProgressRef.current = Math.min(1, phoneDrawProgressRef.current + dt / 0.35);
-          if (phoneDrawProgressRef.current < 0.25) {
-            phoneGroupRef.current.position.copy(targetAnchor);
-          } else {
-            phoneGroupRef.current.position.lerp(targetAnchor, 0.42);
-          }
-          // Back of Pro iPhone (+Z) faces viewer cleanly with realistic subtle ergonomic tilt
+        const palmDist = rPalm.distanceTo(lPalm);
+        // Smooth blend from right-hand pocket pull into tight two-hand grip inside cupped fingers
+        const cupFactor = 1 - THREE.MathUtils.smoothstep(palmDist, 0.14, 0.29);
+
+        const rightPalmHold = new THREE.Vector3(rPalm.x + 0.008, rPalm.y + 0.025, rPalm.z + 0.015);
+        const cuppedGripHold = new THREE.Vector3(
+          (lPalm.x + rPalm.x) * 0.5 + 0.004,
+          (lPalm.y + rPalm.y) * 0.5 + 0.024,
+          (lPalm.z + rPalm.z) * 0.5 + 0.016
+        );
+        const handTarget = rightPalmHold.lerp(cuppedGripHold, cupFactor);
+
+        const pMode = phoneModeRef.current;
+        if (pMode === "drawing") {
+          phoneGroupRef.current.visible = true;
+          phoneAnimTRef.current = Math.min(1, phoneAnimTRef.current + dt / 0.55);
+          const ease = 1 - Math.pow(1 - phoneAnimTRef.current, 3);
+          const cur = new THREE.Vector3().lerpVectors(pocketPos, handTarget, ease);
+          cur.z += Math.sin(ease * Math.PI) * 0.06; // subtle forward arc clearing jacket hip
+          phoneGroupRef.current.position.copy(cur);
+          phoneGroupRef.current.scale.setScalar((0.22 + ease * 0.78) * baseScale);
           phoneGroupRef.current.rotation.set(
-            THREE.MathUtils.lerp(0.62, 0.26, cupFactor),
-            -0.2 * cupFactor,
-            0.06 * cupFactor
+            THREE.MathUtils.lerp(0.12, 0.28, ease),
+            THREE.MathUtils.lerp(0.05, -0.18, ease),
+            THREE.MathUtils.lerp(-0.18, 0.04, ease)
           );
+          lastPhoneWorldPosRef.current.copy(cur);
+          if (phoneAnimTRef.current >= 1) phoneModeRef.current = "held";
+        } else if (pMode === "held") {
+          phoneGroupRef.current.visible = true;
+          phoneGroupRef.current.position.lerp(handTarget, 0.45);
+          phoneGroupRef.current.scale.setScalar(baseScale);
+          phoneGroupRef.current.rotation.set(
+            THREE.MathUtils.lerp(0.55, 0.27, cupFactor),
+            -0.18 * cupFactor,
+            0.05 * cupFactor
+          );
+          lastPhoneWorldPosRef.current.copy(phoneGroupRef.current.position);
+        } else if (pMode === "stowing") {
+          phoneGroupRef.current.visible = true;
+          phoneAnimTRef.current = Math.min(1, phoneAnimTRef.current + dt / 0.44);
+          const ease = phoneAnimTRef.current * phoneAnimTRef.current;
+          const cur = new THREE.Vector3().lerpVectors(
+            lastPhoneWorldPosRef.current,
+            pocketPos,
+            ease
+          );
+          cur.x -= Math.sin(ease * Math.PI) * 0.05; // graceful sweep toward right pocket
+          phoneGroupRef.current.position.copy(cur);
+          phoneGroupRef.current.scale.setScalar(Math.max(0.05, (1 - ease * 0.85) * baseScale));
+          phoneGroupRef.current.rotation.set(
+            THREE.MathUtils.lerp(0.27, 0.06, ease),
+            THREE.MathUtils.lerp(-0.18, 0.1, ease),
+            THREE.MathUtils.lerp(0.05, -0.22, ease)
+          );
+          if (phoneAnimTRef.current >= 1) {
+            phoneModeRef.current = "hidden";
+            phoneGroupRef.current.visible = false;
+          }
+        } else {
+          phoneGroupRef.current.visible = false;
         }
       }
     }
@@ -1184,17 +1251,17 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
     <group>
       <group ref={rootRef}>{model && <primitive object={model} />}</group>
 
-      {/* Realistic iPhone Pro Natural Titanium (Screen toward Kamlesh, Silver Back + Obsidian Apple Logo + 3 Cameras toward Viewer) */}
+      {/* Natural Pro Phone Prop (Right size to fit cleanly INSIDE cupped hands + Silver Back & Apple Logo) */}
       <group ref={phoneGroupRef} visible={false}>
         {/* Brushed Titanium Unibody Frame */}
         <mesh frustumCulled={false}>
-          <boxGeometry args={[0.128, 0.254, 0.015]} />
+          <boxGeometry args={[0.102, 0.205, 0.013]} />
           <meshStandardMaterial color="#94a3b8" metalness={0.92} roughness={0.2} />
         </mesh>
 
         {/* Back Silver-Titanium Frosted Glass + Crisp Obsidian Apple Logo (+Z facing viewer camera) */}
-        <mesh position={[0, 0, 0.008]} frustumCulled={false}>
-          <planeGeometry args={[0.122, 0.246]} />
+        <mesh position={[0, 0, 0.0068]} frustumCulled={false}>
+          <planeGeometry args={[0.096, 0.198]} />
           <meshStandardMaterial
             map={phoneBackTex}
             roughness={0.28}
@@ -1203,48 +1270,48 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
         </mesh>
 
         {/* Raised Pro Triple-Camera Bump Island (Top-Left of Backplate) */}
-        <group position={[-0.027, 0.078, 0.011]}>
+        <group position={[-0.022, 0.062, 0.0095]}>
           <mesh frustumCulled={false}>
-            <boxGeometry args={[0.054, 0.058, 0.0065]} />
+            <boxGeometry args={[0.044, 0.048, 0.0055]} />
             <meshStandardMaterial color="#1e293b" metalness={0.78} roughness={0.22} />
           </mesh>
           {/* 3 Sapphire Optical Camera Lenses */}
           {(
             [
-              [-0.013, 0.015],
-              [-0.013, -0.015],
-              [0.014, 0.0],
+              [-0.011, 0.012],
+              [-0.011, -0.012],
+              [0.011, 0.0],
             ] as const
           ).map(([lx, ly], idx) => (
-            <group key={idx} position={[lx, ly, 0.0042]} rotation={[Math.PI / 2, 0, 0]}>
+            <group key={idx} position={[lx, ly, 0.0036]} rotation={[Math.PI / 2, 0, 0]}>
               <mesh frustumCulled={false}>
-                <cylinderGeometry args={[0.0102, 0.0108, 0.0042, 20]} />
+                <cylinderGeometry args={[0.0082, 0.0088, 0.0036, 20]} />
                 <meshStandardMaterial color="#cbd5e1" metalness={0.96} roughness={0.14} />
               </mesh>
-              <mesh position={[0, 0.0023, 0]} frustumCulled={false}>
-                <cylinderGeometry args={[0.0074, 0.0074, 0.001, 18]} />
+              <mesh position={[0, 0.002, 0]} frustumCulled={false}>
+                <cylinderGeometry args={[0.006, 0.006, 0.001, 18]} />
                 <meshBasicMaterial color="#020617" />
               </mesh>
-              <mesh position={[0.0024, 0.003, 0.0012]} frustumCulled={false}>
-                <circleGeometry args={[0.0022, 10]} />
+              <mesh position={[0.002, 0.0025, 0.001]} frustumCulled={false}>
+                <circleGeometry args={[0.0018, 10]} />
                 <meshBasicMaterial color="#38bdf8" />
               </mesh>
             </group>
           ))}
           {/* Warm LED Flash + LiDAR */}
-          <mesh position={[0.014, 0.016, 0.004]} frustumCulled={false}>
-            <circleGeometry args={[0.0048, 12]} />
+          <mesh position={[0.011, 0.013, 0.0034]} frustumCulled={false}>
+            <circleGeometry args={[0.0038, 12]} />
             <meshBasicMaterial color="#fef08a" />
           </mesh>
-          <mesh position={[0.014, -0.016, 0.004]} frustumCulled={false}>
-            <circleGeometry args={[0.0048, 12]} />
+          <mesh position={[0.011, -0.013, 0.0034]} frustumCulled={false}>
+            <circleGeometry args={[0.0038, 12]} />
             <meshBasicMaterial color="#090d16" />
           </mesh>
         </group>
 
         {/* Inner Glowing OLED Screen facing Kamlesh's face (-Z side) */}
-        <mesh position={[0, 0, -0.008]} rotation={[0, Math.PI, 0]} frustumCulled={false}>
-          <planeGeometry args={[0.118, 0.24]} />
+        <mesh position={[0, 0, -0.0068]} rotation={[0, Math.PI, 0]} frustumCulled={false}>
+          <planeGeometry args={[0.094, 0.194]} />
           <meshBasicMaterial map={phoneScreenTex} toneMapped={false} />
         </mesh>
       </group>

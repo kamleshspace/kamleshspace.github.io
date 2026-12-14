@@ -15,11 +15,11 @@ export interface AvatarReply {
 }
 
 export const AVATAR_QUICK_CHIPS = [
+  "What is KS Space?",
   "Who is Kamlesh?",
   "Tell me about TemoSound",
   "Rangoza & Vezora Branding",
-  "Skills & AI Workflow",
-  "Why the 3D Games?",
+  "Skills & Why Hire Kamlesh?",
   "Education, CV & Contact",
 ] as const;
 
@@ -37,6 +37,66 @@ const TEMOSOUND_HIGHLIGHT_TITLES = TEMOSOUND_CHAPTERS.slice(0, 6)
 
 const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
   {
+    id: "avatar-name",
+    keywords: [
+      "naam",
+      "name",
+      "tumhara",
+      "aapka",
+      "tera",
+      "called",
+      "avatar",
+      "bot",
+      "assistant",
+      "yourself",
+      "kaun ho",
+    ],
+    phrases: [
+      "what is your name",
+      "who are you",
+      "tumhara naam kya hai",
+      "aapka naam",
+      "your name",
+      "tum kaun ho",
+    ],
+    buildAnswer: () =>
+      `मैं KS Avatar हूँ — यानि Kamlesh Kumar (Kamlesh Space) का आधिकारिक AI अवतार! मैं खासतौर पर कमलेश के पोर्टफोलियो, उनके प्रोजेक्ट्स, तकनीकी व क्रिएटिव स्किल्स, KS Space प्रोग्राम, और Kamlesh Professional CV व Resume के बारे में HR, रिक्रूटर्स और विज़िटर्स की पूरी मदद करने के लिए ट्रेंड हूँ।`,
+    followUpChips: ["What is KS Space?", "Who is Kamlesh?", "Skills & Why Hire Kamlesh?"],
+  },
+  {
+    id: "ks-space",
+    keywords: [
+      "ks",
+      "kk",
+      "space",
+      "program",
+      "virtual",
+      "identity",
+      "symbol",
+      "emblem",
+      "monogram",
+      "meaning",
+      "kyo",
+      "kyu",
+      "kyon",
+      "rakha",
+      "reason",
+    ],
+    phrases: [
+      "what is ks space",
+      "why ks",
+      "why not kk",
+      "ks kyu",
+      "ks kyo",
+      "kamlesh space",
+      "ks logo",
+      "kk kyu nahi",
+    ],
+    buildAnswer: () =>
+      `बहुत बढ़िया सवाल! आमतौर पर नाम से initials "KK" (Kamlesh Kumar) बनते हैं, लेकिन कमलेश ने जानबूझकर "KS" नाम और "KS Space" ब्रांड चुना — क्योंकि KS उनके खुद के एक डिजिटल प्रोग्राम, वर्चुअल स्पेस (Virtual Space) और डिजिटल पहचान (Digital Identity) का प्रतीक है।\n\n• KS = Kamlesh Space: यह वह आधुनिक डिजिटल प्लेटफॉर्म और वर्चुअल स्पेस है जहाँ कमलेश अपने सारे क्रिएटिव प्रोजेक्ट्स, AI प्रॉम्प्टिंग, ब्रांड डिज़ाइन, मोशन मीडिया और 3D वेब एक्सपेरिमेंट्स को एक प्रोफेशनल रूप में दुनिया के सामने लाते हैं।\n• KS Logo: गोल्डन और फ्यूचरिस्टिक KS सिंबल सिर्फ अक्षर नहीं, बल्कि कमलेश की क्रिएटिव सोच, तेज़ सीखने की क्षमता और डिजिटल युग में उनकी स्वतंत्र ब्रांड आइडेंटिटी को दर्शाता है।`,
+    followUpChips: ["Who is Kamlesh?", "Tell me about TemoSound", "Skills & Why Hire Kamlesh?"],
+  },
+  {
     id: "identity",
     keywords: [
       "who",
@@ -44,19 +104,60 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
       "about",
       "intro",
       "introduce",
-      "yourself",
       "profile",
       "bio",
       "background",
       "kaun",
       "designer",
       "role",
-      "space",
+      "achiever",
+      "personality",
+      "tareef",
+      "biodata",
     ],
-    phrases: ["who is kamlesh", "tell me about kamlesh", "about kamlesh", "kamlesh kumar"],
+    phrases: [
+      "who is kamlesh",
+      "tell me about kamlesh",
+      "about kamlesh",
+      "kamlesh kumar",
+      "biodata",
+      "bio data",
+    ],
     buildAnswer: () =>
-      `${OWNER.name} (${OWNER.brandName}) is a ${OWNER.role} from ${OWNER.location}. He is a final-year BCA student blending structured AI prompting, Graphic & Brand Design, Motion Media, and UI/UX Mockups to turn raw concepts into clean, user-focused digital experiences.\n\nPortfolio Note: Earlier his focus was purely on hands-on building and learning rather than formal documentation—this newly launched portfolio actively showcases his flagship builds, brand kits, motion videos, and interactive 3D experiments.`,
-    followUpChips: ["Tell me about TemoSound", "Skills & AI Workflow", "Education, CV & Contact"],
+      `${OWNER.name} (${OWNER.brandName}) एक बेहद प्रतिभाशाली, तेज़ सोच वाले और स्व-प्रेरित (Self-Driven) ${OWNER.role} हैं, जो ${OWNER.location} से हैं। Final-year BCA के छात्र होते हुए भी कमलेश की रचनात्मक समझ और तकनीकी पकड़ उन्हें एक सच्चा "Job Achiever" बनाती है।\n\n• क्यों कमलेश खास हैं: वे सिर्फ डिज़ाइन ही नहीं बनाते, बल्कि Structured AI Prompting, Graphic & Brand Design, Motion Media और UI/UX Prototyping को जोड़कर किसी भी आइडिया को तेज़ी से एक वास्तविक, प्रोफेशनल प्रोडक्ट में बदल देते हैं।\n• सिद्ध क्षमता (Proven Execution): उन्होंने TEMOSOUND (हार्डवेयर + ऐप UI + 16-स्लाइड प्रेजेंटेशन + 3D वेब) से लेकर Rangoza और Vezora जैसे कंप्लीट ब्रांड किट्स और इंटरैक्टिव 3D गेम्स खुद खड़े किए हैं।\n\nPortfolio Note: पहले उनका पूरा ध्यान सिर्फ प्रैक्टिकल सीखने और प्रोजेक्ट्स बनाने पर था—अब यह नया पोर्टफोलियो (Kamlesh Space) उनके पूरे काम और काबिलियत को दुनिया के सामने पेश करता है।`,
+    followUpChips: ["What is KS Space?", "Skills & Why Hire Kamlesh?", "Tell me about TemoSound"],
+  },
+  {
+    id: "why-hire",
+    keywords: [
+      "hire",
+      "hiring",
+      "hr",
+      "recruiter",
+      "interview",
+      "select",
+      "selected",
+      "talent",
+      "mind",
+      "smart",
+      "brain",
+      "dimag",
+      "why hire",
+      "suitable",
+      "fit",
+      "candidate",
+      "worth",
+    ],
+    phrases: [
+      "why hire kamlesh",
+      "skills & why hire kamlesh",
+      "for hr",
+      "should we hire",
+      "strengths of kamlesh",
+    ],
+    buildAnswer: () =>
+      `HR और Hiring Leads के लिए — कमलेश कुमार एक ऐसी Rare Talent हैं जो तेज़ी से सीखने वाले (Fast Learner), Visual-First और AI-Native क्रिएटिव प्रोफेशनल हैं:\n\n1. Sharp Creative Brain & Execution Speed: वे कच्चे (messy) विचारों को कम समय में साफ-सुथरे ब्रांड किट्स, वीडियो रील्स, UI मॉकअप्स और इंटरैक्टिव अनुभव में बदल देते हैं।\n2. Complete Product Mindset: केवल एक पोस्टर नहीं—कमलेश पूरा इकोसिस्टम सोचते हैं (जैसे TEMOSOUND में फिजिकल डिवाइस, मोबाइल ऐप की 12 स्क्रीन्स, 16-स्लाइड पिच डेक और 3D वेब अवतार)।\n3. Multi-Tool & AI Mastery: वे AI को स्मार्ट निर्देश (Prompt Engineering) देकर आउटपुट की क्वालिटी, टोन और विज़ुअल कंसिस्टेंसी को प्रोफेशनल स्तर पर कंट्रोल करते हैं।\n4. Consistent Academic & Practical Growth: BCA में लगातार बढ़ते SGPA (8.17 → 8.50) के साथ 100% प्रैक्टिकल प्रोजेक्ट पोर्टफोलियो उनकी मेहनत और लगन का पक्का प्रमाण है।`,
+    followUpChips: ["Education, CV & Contact", "Tell me about TemoSound", "What is KS Space?"],
   },
   {
     id: "temosound",
@@ -93,8 +194,8 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
       "flagship project",
     ],
     buildAnswer: () =>
-      `TEMOSOUND is Kamlesh's flagship independent build—a portable Smart Temperature Display & Wireless Announcement System engineered from concept and physical hardware prototype to mobile app UI and a 16-slide product deck.\n\n• Hardware & Telemetry: White portable unit with backlit LCD (29°C / 92% RH), DHT sensor, dual Speaker & Temp rocker switches, plus live server-room threshold alerts (78°C / 96% RH scenarios).\n• Wireless Audio & App: Smartphone Bluetooth app acts as a Wireless Mic (no extra mic needed), standard YouTube/music speaker, Text-to-Announce live broadcast (English & Hindi), built-in sound library, and 1000+ emergency sirens.\n• Critical Sectors: Built for Laboratories, Server Rooms, Clean Rooms, Greenhouses, Warehouses, Seed Storage, Pharmaceuticals, and Blood Banks.\n• Deck Highlights: ${TEMOSOUND_HIGHLIGHT_TITLES}, leading up to "Beyond Sound Into Intelligence — TEMOSOUND Ai Vision 2027".`,
-    followUpChips: ["Temosound UI/UX & 3D Web Kits", "Rangoza & Vezora Branding", "Skills & AI Workflow"],
+      `TEMOSOUND कमलेश का फ्लैगशिप इंडिपेंडेंट प्रोजेक्ट है—एक पोर्टेबल Smart Temperature Display और Wireless Announcement System, जिसे उन्होंने फिजिकल प्रोटोटाइप से लेकर मोबाइल ऐप UI और 16-स्लाइड प्रोडक्ट प्रेजेंटेशन तक खुद डिजाइन व प्रस्तुत किया है।\n\n• Hardware & Telemetry: बैकलिट LCD (29°C / 92% RH), DHT सेंसर, Speaker व Temp रॉकर स्विच, और सर्वर-रूम ओवरहीट अलर्ट (78°C / 96% RH) सिनेरियो।\n• Wireless Audio & App: स्मार्टफोन Bluetooth ऐप से बिना अलग माइक के Wireless Mic ब्रॉडकास्ट, YouTube/म्यूज़िक स्पीकर प्लेबैक, Text-to-Announce (English & Hindi), बिल्ट-इन साउंड लाइब्रेरी और 1000+ इमरजेंसी सायरन।\n• Critical Sectors: Laboratories, Server Rooms, Clean Rooms, Greenhouses, Warehouses, Seed Storage, Pharmaceuticals और Blood Banks के लिए उपयुक्त।\n• Deck Highlights: ${TEMOSOUND_HIGHLIGHT_TITLES}, और अंत में "Beyond Sound Into Intelligence — TEMOSOUND Ai Vision 2027".`,
+    followUpChips: ["Temosound UI/UX & 3D Web Kits", "Rangoza & Vezora Branding", "Skills & Why Hire Kamlesh?"],
   },
   {
     id: "branding-kits",
@@ -126,7 +227,7 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     buildAnswer: () => {
       const rangoza = INTERACTIVE_KITS.find((k) => k.id === "rangoza-kit");
       const vezora = INTERACTIVE_KITS.find((k) => k.id === "vezora-kit");
-      return `Kamlesh built two full interactive HTML Brand & Packaging Kits inside "Work & Creative Builds":\n\n1. ${rangoza?.title}: ${rangoza?.tagline} Features an animated continuous-thread paisley (buta) SVG mark, Devanagari + Latin typography (Rozha One + Hind), Indigo/Turmeric/Sindoor palettes, interactive 3D flip T-shirt mockups, hang tags, mailer box & neon shopfront. Tools: ${rangoza?.tools.join(", ")}.\n\n2. ${vezora?.title}: ${vezora?.tagline} Covers mocktail, sparkling & energy drink lines with dark/light theme support, Anton & Outfit typography, 15+ flavor can/bottle renders, 24-pack carton, business cards, hoarding & visi-cooler. Tools: ${vezora?.tools.join(", ")}.`;
+      return `"Work & Creative Builds" के अंतर्गत कमलेश ने दो बेहद प्रीमियम और लाइव इंटरैक्टिव ब्रांड किट्स बनाए हैं:\n\n1. ${rangoza?.title}: ${rangoza?.tagline} इसमें एनिमेटेड पैस्ले (बूटा) सिंबल, देवनागरी + लैटिन टाइपोग्राफी (Rozha One + Hind), इंडिगो/हल्दी/सिंदूर रंग पैलेट, 3D फ्लिप टी-शर्ट मॉकअप्स, हैंग-टैग और नियॉन शॉपफ्रंट शामिल हैं। Tools: ${rangoza?.tools.join(", ")}.\n\n2. ${vezora?.title}: ${vezora?.tagline} इसमें मॉकटेल व एनर्जी ड्रिंक्स की 15+ फ्लेवर कैन/बोतल रेंडर्स, डार्क/लाइट थीम, 24-पैक कार्टन और होर्डिंग पैकेजिंग डिज़ाइन दिखती है। Tools: ${vezora?.tools.join(", ")}.`;
     },
     followUpChips: ["Motion Videos & News Reels", "Temosound UI/UX & 3D Web Kits", "Experience & Certificate"],
   },
@@ -151,9 +252,9 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     buildAnswer: () => {
       const appKit = INTERACTIVE_KITS.find((k) => k.id === "temosound-app-ui");
       const webKit = INTERACTIVE_KITS.find((k) => k.id === "temosound-web-3d");
-      return `Under App UI & 3D Web UI Kits, Kamlesh designed two interactive interface prototypes:\n\n1. ${appKit?.title}: ${appKit?.tagline} Covers Bluetooth pairing, live temp/humidity dashboard, daily analytics bars, wireless mic, Text-to-Announce, 1000+ sirens, YouTube playback, settings & alerts on an 8-pt grid with Plus Jakarta Sans. Tools: ${appKit?.tools.join(", ")}.\n\n2. ${webKit?.title}: ${webKit?.tagline} Features a custom canvas-textured 3D hardware unit, 3D robot mascot, live telemetry bar simulation & tilt cards built with Orbitron, Fredoka & Poppins. Tools: ${webKit?.tools.join(", ")}.`;
+      return `App UI और 3D Web UI Kits सेक्शन में कमलेश ने दो बेहतरीन इंटरैक्टिव प्रोटोटाइप बनाए हैं:\n\n1. ${appKit?.title}: ${appKit?.tagline} — 12 मोबाइल स्क्रीन्स जिनमें Bluetooth पेयरिंग, लाइव टेम्परेचर/ह्यूमिडिटी डैशबोर्ड, वायरलेस माइक, Text-to-Announce और 1000+ सायरन कंट्रोल 8-pt ग्रिड पर डिज़ाइन किए गए हैं।\n\n2. ${webKit?.title}: ${webKit?.tagline} — कस्टम 3D हार्डवेयर यूनिट, 3D रोबोट मैस्कॉट और लाइव टेलीमेट्री सिमुलेशन कार्ड्स के साथ।`;
     },
-    followUpChips: ["Tell me about TemoSound", "Motion Videos & News Reels", "Skills & AI Workflow"],
+    followUpChips: ["Tell me about TemoSound", "Motion Videos & News Reels", "Skills & Why Hire Kamlesh?"],
   },
   {
     id: "motion-videos",
@@ -173,8 +274,8 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     ],
     phrases: ["motion videos", "motion & videos", "video projects", "news media"],
     buildAnswer: () =>
-      `Kamlesh's portfolio showcases ${MOTION_VIDEOS.length} News Media Brand Motion Videos plus ${TEMOSOUND_CHAPTERS.filter((c) => c.mediaType === "video").length} TemoSound hardware/AI motion videos:\n\n• News Brand Collection: ${MOTION_VIDEOS.map((v) => v.title.replace("News Brand — ", "")).join(", ")}.\n• Core Workflow: Visual scripting, storyboarding, structured AI video direction, pacing, trimming, and rhythm-synced editing for social and broadcast creatives.`,
-    followUpChips: ["Rangoza & Vezora Branding", "Skills & AI Workflow", "Why the 3D Games?"],
+      `कमलेश के पोर्टफोलियो में ${MOTION_VIDEOS.length} News Media ब्रांड मोशन वीडियोज़ और ${TEMOSOUND_CHAPTERS.filter((c) => c.mediaType === "video").length} TEMOSOUND प्रोडक्ट मोशन वीडियोज़ (KS Studio ब्रांडिंग के साथ) शामिल हैं:\n\n• News Brand Collection: ${MOTION_VIDEOS.map((v) => v.title.replace("News Brand — ", "")).join(", ")}.\n• Workflow Mastery: विज़ुअल स्क्रिप्टिंग, स्टोरीबोर्डिंग, AI वीडियो डायरेक्शन और प्रोफेशनल एडिटिंग व पेसिंग।`,
+    followUpChips: ["Rangoza & Vezora Branding", "Skills & Why Hire Kamlesh?", "Why the 3D Games?"],
   },
   {
     id: "skills",
@@ -207,9 +308,9 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
     buildAnswer: () => {
       const capSummary = WHAT_I_DO.map((w) => `${w.number}. ${w.title}`).join("\n• ");
       const stack = TECH_STACK_TOOLS.map((t) => t.name).join(", ");
-      return `Kamlesh's Key Skills (featured across his CV & the Key Skills Aqua Playground) span 4 core pillars:\n• ${capSummary}\n\n• Key Skill Areas: ${stack}.\n• Daily Tools & Craft: Canva, PixelLab, structured AI prompt direction (controlling tone, composition, lighting & visual consistency), visual scripting, storyboarding, page layout, alignment & typography.\n• Always Learning: Continuously exploring fresh creative domains such as VFX and dynamic animations. Core strengths: innovative, flexible, visually discerning, and self-initiated.`;
+      return `कमलेश की प्रमुख स्किल्स (Kamlesh Professional CV और 3D Aqua Playground में प्रदर्शित) 4 मुख्य स्तंभों पर आधारित हैं:\n• ${capSummary}\n\n• Key Skill Areas: ${stack}.\n• Daily Tools & Craft: Canva, PixelLab, स्ट्रक्चर्ड AI प्रॉम्प्ट डायरेक्शन (tone, lighting और visual consistency कंट्रोल), स्टोरीबोर्डिंग, लेआउट और टाइपोग्राफी।\n• Mindset: हमेशा कुछ नया सीखते रहना (जैसे VFX और डायनामिक एनीमेशन) और हर काम को ज़िम्मेदारी व क्रिएटिविटी के साथ समय पर पूरा करना।`;
     },
-    followUpChips: ["Why the 3D Games?", "Experience & Certificate", "Education, CV & Contact"],
+    followUpChips: ["Why Hire Kamlesh?", "Why the 3D Games?", "Education, CV & Contact"],
   },
   {
     id: "games",
@@ -238,8 +339,8 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
       "interactive design",
     ],
     buildAnswer: () =>
-      `The interactive 3D games and playgrounds—Peepal Gatta Taash Deck (3D card symbol-matching set under a sunlit village Peepal tree), Gaon Ki Mitti Kanche (3D courtyard glass-marble aim & skill quiz), and the Key Skills Aqua Playground—were created to turn a static resume into a memorable, tactile experience.\n\nInstead of passive scrolling, they blend modern 3D motion, responsive touch/mouse UI, and nostalgic Indian village culture—letting recruiters and creative leads test their design, branding, UI, and AI instincts while experiencing Kamlesh's interactive creativity firsthand.\n\nYou'll also spot 3 interactive character scenes across the page: his seated Hero workspace, Studio K.S. portrait room, and the Experience wireframe transformation loop.`,
-    followUpChips: ["Tell me about TemoSound", "Skills & AI Workflow", "Education, CV & Contact"],
+      `पोर्टफोलियो के इंटरैक्टिव 3D गेम्स — Peepal Gatta Taash Deck, Gaon Ki Mitti Kanche और Key Skills Aqua Playground — कमलेश की अनोखी सोच का उदाहरण हैं। आम सादे रिज्यूमे की जगह वे चाहते थे कि HR और क्रिएटिव लीड्स खेल-खेल में उनकी 3D विज़ुअल सोच, भारतीय संस्कृति से जुड़ाव और UI/UX डिज़ाइन की गहराई खुद महसूस कर सकें!`,
+    followUpChips: ["What is KS Space?", "Tell me about TemoSound", "Skills & Why Hire Kamlesh?"],
   },
   {
     id: "experience",
@@ -262,9 +363,9 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
       const lines = EXPERIENCE_TIMELINE.map(
         (e) => `• ${e.role} (${e.organization}): ${e.summary}`
       ).join("\n\n");
-      return `Here is Kamlesh's practical experience & recognition from his CV and Experience section:\n\n${lines}`;
+      return `कमलेश का व्यावहारिक अनुभव और उपलब्धियाँ:\n\n${lines}`;
     },
-    followUpChips: ["Education, CV & Contact", "Rangoza & Vezora Branding", "Skills & AI Workflow"],
+    followUpChips: ["Education, CV & Contact", "Skills & Why Hire Kamlesh?", "Rangoza & Vezora Branding"],
   },
   {
     id: "education-cv-contact",
@@ -300,7 +401,6 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
       "fatehpur",
       "sikar",
       "rajasthan",
-      "hire",
       "available",
       "availability",
     ],
@@ -313,8 +413,8 @@ const KNOWLEDGE_ENTRIES: KnowledgeEntry[] = [
       "education details",
     ],
     buildAnswer: () =>
-      `Education & Credentials (from Kamlesh's 2026 CV & Resume):\n• BCA (Bachelor of Computer Applications) — Pandit Deendayal Upadhyaya Shekhawati University (PDUSU), Final Year / Sem 5 ongoing (Sem 1: 8.17 SGPA → Sem 2: 8.24 → Sem 3: 8.40 → Sem 4: 8.50 SGPA).\n• Senior Secondary (Class XII, Arts) — CBSE Board (85%) | Secondary (Class X) — RBSE Board (75%).\n• Certifications: RKCL RS-CIT & Computer Fundamentals, plus Certificate of Work in Graphic Design.\n\nDirect Contact & Availability:\n• Email: ${OWNER.email}\n• Phone: ${OWNER.phone}\n• Location: ${OWNER.location}\n• Status: Open to Creative Designer roles, AI Prompt Associate positions/internships, brand kits, motion reels & UI/UX builds.\n\nYou can open or download both his Full 3-Page CV (PDF) and 1-Page Resume (PDF) anytime from the Hero or Contact section.`,
-    followUpChips: ["Who is Kamlesh?", "Tell me about TemoSound", "Experience & Certificate"],
+      `शिक्षा एवं प्रमाणपत्र (Education & Credentials):\n• BCA (Bachelor of Computer Applications) — Pandit Deendayal Upadhyaya Shekhawati University (PDUSU), Final Year / Sem 5 (लगातार बढ़ता SGPA: Sem 1: 8.17 → Sem 2: 8.24 → Sem 3: 8.40 → Sem 4: 8.50 SGPA — शानदार एकाग्रता व प्रगति!)।\n• Class XII (Arts, CBSE): 85% | Class X (RBSE): 75%.\n• Certifications: RKCL RS-CIT & Computer Fundamentals, तथा Graphic Design में Certificate of Work.\n\nDirect Contact & Documents:\n• Email: ${OWNER.email}\n• Phone: ${OWNER.phone}\n• Location: ${OWNER.location}\n• Documents: आप पेज के Hero या Contact सेक्शन से Kamlesh Professional CV और Kamlesh Resume कभी भी खोल या डाउनलोड कर सकते हैं।`,
+    followUpChips: ["What is KS Space?", "Skills & Why Hire Kamlesh?", "Tell me about TemoSound"],
   },
 ];
 
@@ -348,7 +448,7 @@ export function answerPortfolioQuestion(rawQuery: string): AvatarReply {
     return {
       topicId: "prompt",
       answer:
-        "Type any question about Kamlesh's projects (TemoSound, Rangoza, Vezora, Motion Reels, UI Kits), skills, 3D games, education, resume/CV, or contact details.",
+        "आप कमलेश के पोर्टफोलियो, KS Space, TEMOSOUND, Rangoza/Vezora, उनकी स्किल्स, एजुकेशन, Kamlesh Professional CV या Kamlesh Resume के बारे में कुछ भी पूछ सकते हैं!",
       followUpChips: [...AVATAR_QUICK_CHIPS],
     };
   }
@@ -356,7 +456,6 @@ export function answerPortfolioQuestion(rawQuery: string): AvatarReply {
   const lower = query.toLowerCase();
   const tokens = tokenize(query);
 
-  // Score every knowledge domain
   const scored = KNOWLEDGE_ENTRIES.map((entry) => {
     let score = 0;
     for (const phrase of entry.phrases) {
@@ -376,7 +475,6 @@ export function answerPortfolioQuestion(rawQuery: string): AvatarReply {
 
   if (scored.length > 0) {
     const primary = scored[0].entry;
-    // Check if user asked a compound question combining 2 strong distinct domains
     const secondary =
       scored.length > 1 && scored[1].score >= 4 && scored[1].entry.id !== primary.id
         ? scored[1].entry
@@ -397,23 +495,21 @@ export function answerPortfolioQuestion(rawQuery: string): AvatarReply {
     };
   }
 
-  // Handle simple greetings politely
   const isGreeting =
     tokens.length <= 4 && tokens.some((t) => GREETING_WORDS.has(t));
   if (isGreeting) {
     return {
       topicId: "greeting",
       answer:
-        "Hello! I'm Kamlesh Avatar. Ask me anything about Kamlesh Kumar's portfolio—such as his flagship TemoSound build, Rangoza & Vezora brand kits, AI prompting workflow, interactive 3D games, BCA education, resume/CV, or contact info!",
+        "नमस्ते! मैं KS Avatar हूँ — कमलेश कुमार (Kamlesh Space) का AI अवतार। आप मुझसे कमलेश के पोर्टफोलियो, KS Space के बारे में, उनके प्रोजेक्ट्स (TEMOSOUND, Rangoza, Vezora), उनकी स्किल्स, या Kamlesh Professional CV और Resume के बारे में कुछ भी पूछ सकते हैं!",
       followUpChips: [...AVATAR_QUICK_CHIPS],
     };
   }
 
-  // Off-topic polite guardrail (never hallucinate external trivia)
   return {
     topicId: "off-topic",
     answer:
-      "I'm Kamlesh's AI Avatar, trained specifically on his portfolio, resume, and CV—so I can't answer unrelated outside topics. Try asking me about Kamlesh's projects (TemoSound, Rangoza, Vezora, Motion Videos, UI/UX Kits), key skills, why he built the 3D games, his BCA & certifications, or how to contact him!",
+      "मैं KS Avatar (कमलेश का AI अवतार) हूँ और खासतौर पर कमलेश कुमार के पोर्टफोलियो, KS Space, उनके प्रोजेक्ट्स, स्किल्स, CV और Resume की जानकारी देने के लिए ट्रेंड हूँ। आप उनसे जुड़ी कोई भी बात पूछ सकते हैं!",
     followUpChips: [...AVATAR_QUICK_CHIPS],
   };
 }

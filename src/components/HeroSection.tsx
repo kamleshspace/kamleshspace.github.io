@@ -91,6 +91,7 @@ export function HeroSection({
               href={OWNER.cvPdf}
               target="_blank"
               rel="noreferrer"
+              title="Kamlesh Professional CV"
               className="inline-flex items-center gap-2 rounded-full border border-purple-400/30 bg-white/[0.04] px-5 py-3 text-sm font-medium text-slate-200 backdrop-blur-md transition hover:border-purple-400/60 hover:bg-purple-500/15 hover:text-white"
             >
               <FileText className="h-4 w-4 text-purple-300" />
