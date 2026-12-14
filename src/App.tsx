@@ -15,54 +15,24 @@ import { CreativeLab3D } from "./components/CreativeLab3D";
 import { GrowthVision3D } from "./components/GrowthVision3D";
 import { DynamicSections } from "./components/DynamicSections";
 import { ContactSection } from "./components/ContactSection";
+import { ScrollStoryMeshBackdrop } from "./components/ScrollStoryMeshBackdrop";
 import { PortfolioContentProvider } from "./hooks/usePortfolioContent";
 import { getDevicePerfProfile } from "./utils/deviceTier";
 
 gsap.registerPlugin(ScrollTrigger);
 
-function getSystemTheme(): "dark" | "light" {
-  if (typeof window === "undefined" || !window.matchMedia) return "dark";
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-}
-
 export function App() {
   const [characterReady, setCharacterReady] = useState(false);
   const [loadProgress, setLoadProgress] = useState(12);
-  const [manualThemeOverride, setManualThemeOverride] = useState<boolean>(() => {
-    return window.localStorage.getItem("ks-theme-manual") === "1";
-  });
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    const isManual = window.localStorage.getItem("ks-theme-manual") === "1";
-    const saved = window.localStorage.getItem("ks-theme");
-    if (isManual && (saved === "light" || saved === "dark")) {
-      return saved;
-    }
-    return getSystemTheme();
-  });
+  // Always open in Dark Mode by default; user can switch to Light Mode anytime via toggle
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  // Sync HTML data-theme & react to device/system Light/Dark changes automatically unless overridden
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  useEffect(() => {
-    if (manualThemeOverride || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-color-scheme: light)");
-    const onSystemChange = (e: MediaQueryListEvent) => {
-      setTheme(e.matches ? "light" : "dark");
-    };
-    mq.addEventListener("change", onSystemChange);
-    return () => mq.removeEventListener("change", onSystemChange);
-  }, [manualThemeOverride]);
-
   const handleToggleTheme = () => {
-    setManualThemeOverride(true);
-    window.localStorage.setItem("ks-theme-manual", "1");
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      window.localStorage.setItem("ks-theme", next);
-      return next;
-    });
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
 
   useEffect(() => {
@@ -138,6 +108,7 @@ export function App() {
 
         <div className="cosmic-backdrop" aria-hidden="true" />
         <div className="grid-overlay" aria-hidden="true" />
+        <ScrollStoryMeshBackdrop theme={theme} />
 
         <Navbar theme={theme} onToggleTheme={handleToggleTheme} />
 
