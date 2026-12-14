@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  Bot,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -58,7 +59,7 @@ const KIT_VISUAL_META: Record<
   },
 };
 
-export function ProjectsShowcase() {
+export function ProjectsShowcase({ onOpenAvatar }: { onOpenAvatar?: () => void }) {
   const { motionVideos, interactiveKits } = usePortfolioContent();
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("list");
@@ -135,6 +136,22 @@ export function ProjectsShowcase() {
 
   return (
     <section ref={sectionRef} id="projects" className="section-shell">
+      {onOpenAvatar && (
+        <div className="mb-5">
+          <button
+            type="button"
+            onClick={onOpenAvatar}
+            className="keep-white group inline-flex items-center gap-2 rounded-full border border-cyan-400/45 bg-[#0b1229]/85 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-[0_0_24px_rgba(34,211,238,0.22)] backdrop-blur-md transition hover:scale-[1.02] hover:border-cyan-300 hover:shadow-[0_0_32px_rgba(34,211,238,0.42)]"
+          >
+            <Bot className="h-4 w-4 text-cyan-300" />
+            <span>Talk to AI Avatar</span>
+            <span className="rounded-full bg-cyan-400/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-200">
+              Ask About Projects
+            </span>
+          </button>
+        </div>
+      )}
+
       {/* Header + Filter Bar */}
       <div className="mb-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-3">

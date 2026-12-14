@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight, FileText, MapPin, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Bot, FileText, MapPin, Sparkles } from "lucide-react";
 import { OWNER } from "../data/portfolioData";
 import { SeatedDeskScene } from "./CharacterScene";
 
 interface HeroSectionProps {
   onCharacterLoaded: () => void;
   onCharacterProgress: (pct: number) => void;
+  onOpenAvatar: () => void;
 }
 
-export function HeroSection({ onCharacterLoaded, onCharacterProgress }: HeroSectionProps) {
+export function HeroSection({
+  onCharacterLoaded,
+  onCharacterProgress,
+  onOpenAvatar,
+}: HeroSectionProps) {
   const [roleIndex, setRoleIndex] = useState(0);
 
   useEffect(() => {
@@ -51,7 +56,26 @@ export function HeroSection({ onCharacterLoaded, onCharacterProgress }: HeroSect
             {OWNER.tagline}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          {/* Distinct Futuristic Hologram AI Avatar Trigger right above Explore Flagship Work */}
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={onOpenAvatar}
+              className="keep-white group relative inline-flex min-h-[44px] items-center gap-2.5 overflow-hidden rounded-full border border-cyan-400/50 bg-[#0b1229]/85 px-5 py-2.5 text-sm font-bold text-white shadow-[0_0_28px_rgba(34,211,238,0.28)] backdrop-blur-md transition hover:scale-[1.02] hover:border-cyan-300 hover:shadow-[0_0_38px_rgba(34,211,238,0.48)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            >
+              <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-cyan-500/35 to-violet-500/35 ring-1 ring-cyan-400/50">
+                <Bot className="h-3.5 w-3.5 text-cyan-300 transition-transform duration-300 group-hover:scale-110" />
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-cyan-400 animate-ping" />
+                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-cyan-300" />
+              </span>
+              <span>Talk to AI Avatar</span>
+              <span className="rounded-full border border-cyan-400/30 bg-cyan-400/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-200">
+                3D Holo
+              </span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-0.5">
             <a
               href="#temosound"
               onClick={(e) => {

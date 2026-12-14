@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -21,9 +21,14 @@ import { getDevicePerfProfile } from "./utils/deviceTier";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const HologramAvatarModal = lazy(() =>
+  import("./components/HologramAvatarModal").then((m) => ({ default: m.HologramAvatarModal }))
+);
+
 export function App() {
   const [characterReady, setCharacterReady] = useState(false);
   const [loadProgress, setLoadProgress] = useState(12);
+  const [avatarOpen, setAvatarOpen] = useState(false);
   // Always open in Dark Mode by default; user can switch to Light Mode anytime via toggle
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
@@ -145,10 +150,11 @@ export function App() {
           <HeroSection
             onCharacterLoaded={() => setCharacterReady(true)}
             onCharacterProgress={setLoadProgress}
+            onOpenAvatar={() => setAvatarOpen(true)}
           />
           <WhatIDoSection />
           <TemoSound3DShowcase />
-          <ProjectsShowcase />
+          <ProjectsShowcase onOpenAvatar={() => setAvatarOpen(true)} />
           <ExperienceSection />
           <TechStack3D />
           <CreativeLab3D />
@@ -156,6 +162,12 @@ export function App() {
           <DynamicSections />
           <ContactSection />
         </main>
+
+        <Suspense fallback={null}>
+          {avatarOpen && (
+            <HologramAvatarModal open={avatarOpen} onClose={() => setAvatarOpen(false)} />
+          )}
+        </Suspense>
       </div>
     </PortfolioContentProvider>
   );
