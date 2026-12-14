@@ -35,6 +35,8 @@ export function App() {
   const lenisRef = useRef<Lenis | null>(null);
 
   const handleOpenAvatar = () => {
+    gameAudio.unlock();
+    gameAudio.uiButtonClick();
     gameAudio.hologramIgnition();
     setAvatarOpen(true);
   };
@@ -67,9 +69,13 @@ export function App() {
       setLoadProgress(100);
       setCharacterReady(true);
     }, 380);
+    const t3 = window.setTimeout(() => {
+      import("./components/HologramAvatarModal").catch(() => {});
+    }, 850);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
+      window.clearTimeout(t3);
     };
   }, []);
 

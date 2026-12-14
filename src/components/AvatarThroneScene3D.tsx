@@ -4,13 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
-export type AvatarPoseName =
-  | "wave"
-  | "standing-texting"
-  | "male-sitting"
-  | "sitting-rubbing"
-  | "sitting-talking"
-  | "sitting-typing";
+export type AvatarPoseName = "wave" | "sitting-typing" | "standing-texting";
 
 export interface AvatarBodySync {
   hipsPos: THREE.Vector3;
@@ -24,8 +18,8 @@ export interface AvatarBodySync {
 export function createAvatarBodySync(): AvatarBodySync {
   return {
     hipsPos: new THREE.Vector3(0, -0.44, 0),
-    spinePos: new THREE.Vector3(0, 0.02, -0.14),
-    headPos: new THREE.Vector3(0, 0.42, -0.18),
+    spinePos: new THREE.Vector3(0, 0.04, -0.02),
+    headPos: new THREE.Vector3(0, 0.45, 0.02),
     leftHandPos: new THREE.Vector3(-0.18, -0.18, 0.28),
     rightHandPos: new THREE.Vector3(0.18, -0.18, 0.28),
     valid: false,
@@ -44,9 +38,6 @@ interface CompactClipJson {
 }
 
 const CLIP_URLS: Record<Exclude<AvatarPoseName, "wave">, string> = {
-  "male-sitting": "./assets/models/clips/male-sitting.json",
-  "sitting-rubbing": "./assets/models/clips/sitting-rubbing.json",
-  "sitting-talking": "./assets/models/clips/sitting-talking.json",
   "sitting-typing": "./assets/models/clips/sitting-typing.json",
   "standing-texting": "./assets/models/clips/standing-texting.json",
 };
@@ -61,8 +52,8 @@ function createFrontScreenTexture(): THREE.CanvasTexture {
   if (!ctx) return tex;
 
   const grad = ctx.createLinearGradient(0, 0, 512, 320);
-  grad.addColorStop(0, "rgba(8, 13, 30, 0.94)");
-  grad.addColorStop(1, "rgba(22, 12, 42, 0.94)");
+  grad.addColorStop(0, "rgba(8, 13, 30, 0.95)");
+  grad.addColorStop(1, "rgba(22, 12, 42, 0.95)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 320);
 
@@ -82,7 +73,7 @@ function createFrontScreenTexture(): THREE.CanvasTexture {
     ["AI Prompt Workflows", 0.92, "#38bdf8"],
     ["Graphic & Brand Design", 0.94, "#f59e0b"],
     ["Motion & Storyboarding", 0.88, "#ec4899"],
-    ["App / Web UI Mockups", 0.90, "#34d399"],
+    ["App / Web UI Mockups", 0.9, "#34d399"],
   ] as const;
 
   bars.forEach(([title, ratio, col], i) => {
@@ -100,44 +91,69 @@ function createFrontScreenTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function createKeyboardTexture(): THREE.CanvasTexture {
+/**
+ * High-res Apple-style bitten apple logo + Titanium Pro frosted glass backplate texture
+ */
+function createIPhoneBackTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = 512;
-  c.height = 192;
+  c.height = 1024;
   const ctx = c.getContext("2d");
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   if (!ctx) return tex;
 
-  ctx.fillStyle = "#0b1120";
-  ctx.fillRect(0, 0, 512, 192);
+  // Frosted Natural Silver-Titanium glass back (pops cleanly against blue hoodie & dark stage)
+  const bg = ctx.createLinearGradient(0, 0, 512, 1024);
+  bg.addColorStop(0, "#f1f5f9");
+  bg.addColorStop(0.5, "#dbe4ee");
+  bg.addColorStop(1, "#cbd5e1");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 512, 1024);
 
-  // Subtle key matrix rows for realistic illuminated mechanical keyboard deck
-  const rows = [14, 14, 13, 12, 8];
-  let y = 18;
-  rows.forEach((cols, rIdx) => {
-    const padX = 20;
-    const availW = 512 - padX * 2;
-    const gap = 5;
-    const keyW = (availW - gap * (cols - 1)) / cols;
-    const keyH = 26;
-    for (let i = 0; i < cols; i++) {
-      let w = keyW;
-      let x = padX + i * (keyW + gap);
-      if (rIdx === 4 && i === 3) {
-        w = keyW * 2.2;
-      }
-      ctx.fillStyle = "#111827";
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, keyH, 4);
-      ctx.fill();
+  // Subtle metallic chamfer rim
+  ctx.strokeStyle = "#64748b";
+  ctx.lineWidth = 14;
+  ctx.strokeRect(7, 7, 498, 1010);
 
-      ctx.strokeStyle = i % 3 === 0 ? "#38bdf8" : i % 5 === 0 ? "#f59e0b" : "#6366f1";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-    }
-    y += 32;
-  });
+  // Crisp Mirror-Obsidian Apple Silhouette dead center
+  ctx.save();
+  ctx.translate(256, 512);
+  const logoGrad = ctx.createLinearGradient(-64, -84, 64, 84);
+  logoGrad.addColorStop(0, "#090d16");
+  logoGrad.addColorStop(0.5, "#1e293b");
+  logoGrad.addColorStop(1, "#020617");
+  ctx.fillStyle = logoGrad;
+
+  // Apple leaf on top
+  ctx.beginPath();
+  ctx.ellipse(14, -84, 15, 28, 0.52, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Classic apple body
+  ctx.beginPath();
+  ctx.moveTo(0, -46);
+  ctx.bezierCurveTo(26, -60, 62, -50, 72, -18);
+  ctx.bezierCurveTo(78, 8, 72, 54, 44, 74);
+  ctx.bezierCurveTo(30, 84, 16, 82, 0, 76);
+  ctx.bezierCurveTo(-16, 82, -30, 84, -44, 74);
+  ctx.bezierCurveTo(-74, 52, -80, 6, -72, -22);
+  ctx.bezierCurveTo(-62, -52, -26, -60, 0, -46);
+  ctx.closePath();
+  ctx.fill();
+
+  // Iconic clean circular bite on right side (painted back to silver glass color)
+  ctx.fillStyle = "#dbe4ee";
+  ctx.beginPath();
+  ctx.arc(72, -4, 28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Crisp dark metallic branding line
+  ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+  ctx.font = "700 24px Inter, Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("iPhone", 256, 910);
 
   return tex;
 }
@@ -158,28 +174,21 @@ function createPhoneScreenTexture(): THREE.CanvasTexture {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 256, 512);
 
-  // Dynamic Island notch
+  // Dynamic Island
   ctx.fillStyle = "#020617";
   ctx.beginPath();
   ctx.roundRect(82, 16, 92, 22, 11);
   ctx.fill();
 
-  // Status Header
   ctx.fillStyle = "#38bdf8";
   ctx.font = "700 18px Space Grotesk, Arial, sans-serif";
   ctx.fillText("KS AI CHAT", 24, 72);
 
-  ctx.fillStyle = "#34d399";
-  ctx.beginPath();
-  ctx.arc(216, 66, 6, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Chat bubbles on iPhone display
   const bubbles = [
-    { x: 20, y: 102, w: 168, h: 48, col: "#1e293b", text: "Portfolio & Skills?" },
-    { x: 64, y: 168, w: 172, h: 58, col: "#0284c7", text: "Brand, 3D & AI Motion" },
-    { x: 20, y: 246, w: 176, h: 52, col: "#312e81", text: "Ready to build!" },
-    { x: 76, y: 318, w: 160, h: 48, col: "#d97706", text: "Studio K.S. Live" },
+    { x: 20, y: 108, w: 170, h: 48, col: "#1e293b", text: "Portfolio & Skills?" },
+    { x: 64, y: 174, w: 172, h: 56, col: "#0284c7", text: "Brand, 3D & Motion" },
+    { x: 20, y: 250, w: 176, h: 52, col: "#312e81", text: "Ask Anything!" },
+    { x: 76, y: 320, w: 160, h: 48, col: "#d97706", text: "Studio K.S." },
   ];
 
   bubbles.forEach((b) => {
@@ -193,21 +202,49 @@ function createPhoneScreenTexture(): THREE.CanvasTexture {
     ctx.fillText(b.text, b.x + 12, b.y + 30);
   });
 
-  // Glowing bottom keyboard/bar hint on phone
-  ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
-  ctx.beginPath();
-  ctx.roundRect(18, 428, 220, 42, 21);
-  ctx.fill();
-  ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
   return tex;
 }
 
+interface KeycapMeta {
+  x: number;
+  z: number;
+  w: number;
+  phase: number;
+}
+
+const KEYCAP_LAYOUT: KeycapMeta[] = (() => {
+  const keys: KeycapMeta[] = [];
+  const rows = [
+    { z: -0.068, cols: 13, spaceIdx: -1 },
+    { z: -0.034, cols: 13, spaceIdx: -1 },
+    { z: 0.0, cols: 12, spaceIdx: -1 },
+    { z: 0.034, cols: 11, spaceIdx: -1 },
+    { z: 0.068, cols: 7, spaceIdx: 3 },
+  ];
+  const totalW = 0.48;
+  const gap = 0.0055;
+
+  rows.forEach((r, rIdx) => {
+    const unitW = (totalW - gap * (r.cols - 1)) / r.cols;
+    for (let i = 0; i < r.cols; i++) {
+      let w = unitW;
+      let x = -totalW / 2 + unitW / 2 + i * (unitW + gap);
+      if (r.spaceIdx === i) {
+        w = unitW * 2.25;
+      }
+      keys.push({
+        x,
+        z: r.z,
+        w,
+        phase: (rIdx * 1.7 + i * 0.91) % (Math.PI * 2),
+      });
+    }
+  });
+  return keys;
+})();
+
 /**
- * Clean Hologram Projection Arena + Realistic Articulated Cyber-Executive Throne
- * Zero floating cartoon boxes or shards; anatomically synced backrest & keyboard deck.
+ * Clean Hologram Stage + Realistic Ergonomic Chair + 3D Mechanical Keycap Keyboard
  */
 export function AvatarThroneEnvironment({
   isLight,
@@ -216,6 +253,7 @@ export function AvatarThroneEnvironment({
   showScreen,
   isTypingPose,
   typingPulse,
+  anisotropy,
   bodySyncRef,
 }: {
   isLight: boolean;
@@ -224,6 +262,7 @@ export function AvatarThroneEnvironment({
   showScreen: boolean;
   isTypingPose: boolean;
   typingPulse: number;
+  anisotropy: number;
   bodySyncRef: MutableRefObject<AvatarBodySync>;
 }) {
   const floorRingRef = useRef<THREE.Mesh>(null);
@@ -235,16 +274,21 @@ export function AvatarThroneEnvironment({
   const chairBackRef = useRef<THREE.Group>(null);
   const screenGroupRef = useRef<THREE.Group>(null);
   const keyboardGroupRef = useRef<THREE.Group>(null);
-  const keyMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const keycapsMeshRef = useRef<THREE.InstancedMesh>(null);
+  const keyboardDeckGlowRef = useRef<THREE.MeshBasicMaterial>(null);
 
   const throneAnimRef = useRef(0);
   const screenAnimRef = useRef(0);
   const startTimeRef = useRef<number | null>(null);
   const keyPulseIntensityRef = useRef(0);
   const prevPulseRef = useRef(typingPulse);
+  const dummyMat = useMemo(() => new THREE.Object3D(), []);
 
-  const screenTex = useMemo(() => createFrontScreenTexture(), []);
-  const keyboardTex = useMemo(() => createKeyboardTexture(), []);
+  const screenTex = useMemo(() => {
+    const t = createFrontScreenTexture();
+    t.anisotropy = anisotropy;
+    return t;
+  }, [anisotropy]);
 
   useEffect(() => {
     if (typingPulse !== prevPulseRef.current) {
@@ -305,8 +349,8 @@ export function AvatarThroneEnvironment({
             float softEdge = smoothstep(0.05, 0.72, rim);
             float rays = 0.8 + 0.2 * sin(vUv.x * 32.0 + uTime * 2.1);
             vec3 col = mix(uColorA, uColorB, vUv.y);
-            float alpha = vFade * softEdge * rays * 0.22 * uBoost;
-            gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.56));
+            float alpha = vFade * softEdge * rays * 0.2 * uBoost;
+            gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.52));
           }
         `,
       });
@@ -321,12 +365,11 @@ export function AvatarThroneEnvironment({
   useEffect(() => {
     return () => {
       screenTex.dispose();
-      keyboardTex.dispose();
       sparkGeom.dispose();
       floorBeamMat.dispose();
       portalBeamMat.dispose();
     };
-  }, [screenTex, keyboardTex, sparkGeom, floorBeamMat, portalBeamMat]);
+  }, [screenTex, sparkGeom, floorBeamMat, portalBeamMat]);
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -335,7 +378,7 @@ export function AvatarThroneEnvironment({
     const age = t - startTimeRef.current;
 
     floorBeamMat.uniforms.uTime.value = t;
-    floorBeamMat.uniforms.uBoost.value = age < 1.8 ? 1.45 : throneActive ? 1.1 : 0.82;
+    floorBeamMat.uniforms.uBoost.value = age < 1.5 ? 1.4 : throneActive ? 1.1 : 0.82;
     portalBeamMat.uniforms.uTime.value = t;
     portalBeamMat.uniforms.uBoost.value = throneActive ? 1.15 : 0.28;
 
@@ -343,39 +386,37 @@ export function AvatarThroneEnvironment({
     throneAnimRef.current = THREE.MathUtils.lerp(
       throneAnimRef.current,
       targetThrone,
-      1 - Math.exp(-dt * 5.2)
+      1 - Math.exp(-dt * 6.0)
     );
     const tp = throneAnimRef.current;
 
     if (throneGroupRef.current) {
       throneGroupRef.current.visible = tp > 0.02;
       const eased = tp * tp * (3 - 2 * tp);
-      throneGroupRef.current.position.y = THREE.MathUtils.lerp(-0.45, 0, eased);
-      throneGroupRef.current.scale.setScalar(0.76 + eased * 0.24);
+      throneGroupRef.current.position.y = THREE.MathUtils.lerp(-0.36, 0, eased);
+      throneGroupRef.current.scale.setScalar(0.8 + eased * 0.2);
     }
 
-    // Dynamically align Executive Chair backrest & seat depth to Kamlesh's real skeleton spine!
+    // Align upright Cyber-Executive Chair cleanly behind Kamlesh's typing spine
     const body = bodySyncRef.current;
     if (seatUnitRef.current && chairBackRef.current && body.valid) {
-      // Keep seat center cleanly aligned to his pelvis Z
-      const desiredSeatZ = THREE.MathUtils.clamp(body.hipsPos.z - 0.01, -0.14, 0.14);
+      const desiredSeatZ = THREE.MathUtils.clamp(body.hipsPos.z - 0.01, -0.1, 0.12);
       seatUnitRef.current.position.z = THREE.MathUtils.lerp(
         seatUnitRef.current.position.z,
         desiredSeatZ,
         0.16
       );
 
-      // Compute true full-torso angle from Hips up to Head so headrest & backrest hug spine without ever clipping neck
-      const dy = Math.max(0.42, body.headPos.y - body.hipsPos.y);
-      const dzBack = Math.max(-0.08, body.hipsPos.z - body.headPos.z);
-      const rawBackAngle = Math.atan2(dzBack, dy) * 0.88;
-      const targetBackTilt = -THREE.MathUtils.clamp(rawBackAngle + 0.04, 0.04, 0.42);
+      const dy = Math.max(0.45, body.headPos.y - body.hipsPos.y);
+      const dzBack = Math.max(-0.06, body.hipsPos.z - body.headPos.z);
+      const rawBackAngle = Math.atan2(dzBack, dy) * 0.85;
+      const targetBackTilt = -THREE.MathUtils.clamp(rawBackAngle + 0.04, 0.04, 0.3);
       chairBackRef.current.rotation.x = THREE.MathUtils.lerp(
         chairBackRef.current.rotation.x,
         targetBackTilt,
         0.18
       );
-      const hingeTargetZ = THREE.MathUtils.clamp(body.hipsPos.z - 0.16, -0.28, -0.05);
+      const hingeTargetZ = THREE.MathUtils.clamp(body.hipsPos.z - 0.17, -0.26, -0.08);
       chairBackRef.current.position.z = THREE.MathUtils.lerp(
         chairBackRef.current.position.z,
         hingeTargetZ,
@@ -383,7 +424,7 @@ export function AvatarThroneEnvironment({
       );
     }
 
-    // Track Keyboard Deck smoothly underneath Kamlesh's typing palms
+    // Track Realistic 3D Keycap Keyboard smoothly directly below typing hands
     if (keyboardGroupRef.current) {
       const targetHands = body.valid
         ? new THREE.Vector3(
@@ -391,32 +432,45 @@ export function AvatarThroneEnvironment({
             (body.leftHandPos.y + body.rightHandPos.y) * 0.5,
             (body.leftHandPos.z + body.rightHandPos.z) * 0.5
           )
-        : new THREE.Vector3(0, -0.18, 0.34);
+        : new THREE.Vector3(0, -0.15, 0.36);
 
       const targetKeyPos = isTypingPose
         ? new THREE.Vector3(
-            THREE.MathUtils.clamp(targetHands.x, -0.18, 0.18),
-            THREE.MathUtils.clamp(targetHands.y - 0.055, -0.34, 0.05),
-            THREE.MathUtils.clamp(targetHands.z + 0.02, 0.24, 0.56)
+            THREE.MathUtils.clamp(targetHands.x, -0.14, 0.14),
+            THREE.MathUtils.clamp(targetHands.y - 0.048, -0.3, 0.06),
+            THREE.MathUtils.clamp(targetHands.z + 0.025, 0.28, 0.56)
           )
-        : new THREE.Vector3(0, -0.38, 0.42);
+        : new THREE.Vector3(0, -0.34, 0.42);
 
-      keyboardGroupRef.current.position.lerp(targetKeyPos, 0.16);
-      const targetScale = isTypingPose ? 1 : 0.72;
-      keyboardGroupRef.current.scale.setScalar(
-        THREE.MathUtils.lerp(keyboardGroupRef.current.scale.x, targetScale, 0.14)
-      );
+      keyboardGroupRef.current.position.lerp(targetKeyPos, 0.18);
       keyboardGroupRef.current.rotation.x = THREE.MathUtils.lerp(
         keyboardGroupRef.current.rotation.x,
-        isTypingPose ? -0.22 : -0.45,
-        0.14
+        isTypingPose ? -0.16 : -0.32,
+        0.16
       );
     }
 
+    // Animate crisp 3D physical keycap presses while typing!
+    if (keycapsMeshRef.current) {
+      for (let i = 0; i < KEYCAP_LAYOUT.length; i++) {
+        const k = KEYCAP_LAYOUT[i];
+        const wave = isTypingPose
+          ? Math.max(0, Math.sin(t * 19 + k.phase * 4.5) - 0.72) * 3.4
+          : 0;
+        const press = wave * 0.0065;
+        dummyMat.position.set(k.x, 0.017 - press, k.z);
+        dummyMat.scale.set(k.w, 1, 1);
+        dummyMat.updateMatrix();
+        keycapsMeshRef.current.setMatrixAt(i, dummyMat.matrix);
+      }
+      keycapsMeshRef.current.instanceMatrix.needsUpdate = true;
+    }
+
     keyPulseIntensityRef.current = Math.max(0, keyPulseIntensityRef.current - dt * 3.2);
-    if (keyMatRef.current) {
-      const baseGlow = isTypingPose ? 0.85 + Math.sin(t * 14) * 0.18 : 0.22;
-      keyMatRef.current.emissiveIntensity = baseGlow + keyPulseIntensityRef.current * 0.9;
+    if (keyboardDeckGlowRef.current) {
+      keyboardDeckGlowRef.current.opacity =
+        (isTypingPose ? 0.62 + Math.sin(t * 14) * 0.16 : 0.25) +
+        keyPulseIntensityRef.current * 0.3;
     }
 
     // Hideable Floating HUD Screen
@@ -430,7 +484,7 @@ export function AvatarThroneEnvironment({
       const s = screenAnimRef.current;
       screenGroupRef.current.visible = s > 0.02;
       screenGroupRef.current.scale.setScalar(Math.max(0.01, s));
-      screenGroupRef.current.position.y = -0.02 + Math.sin(t * 2.0) * 0.018;
+      screenGroupRef.current.position.y = 0.02 + Math.sin(t * 2.0) * 0.018;
     }
 
     if (floorRingRef.current) {
@@ -443,7 +497,7 @@ export function AvatarThroneEnvironment({
     if (sparksRef.current) {
       const posAttr = sparkGeom.getAttribute("position") as THREE.BufferAttribute;
       const arr = posAttr.array as Float32Array;
-      const surge = age < 2.2 || (throneActive && tp < 0.92);
+      const surge = age < 1.5 || (throneActive && tp < 0.92);
       for (let i = 0; i < arr.length; i += 3) {
         arr[i + 1] += dt * (surge ? 1.05 : 0.18);
         if (arr[i + 1] > 1.15) arr[i + 1] = -1.16;
@@ -475,7 +529,7 @@ export function AvatarThroneEnvironment({
         <meshBasicMaterial color={cyanHex} transparent opacity={0.76} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Clean Projection Light Cones (Bottom Machine + Subtle Overhead Halo) */}
+      {/* Clean Optical Projection Light Cones */}
       <mesh position={[0, -0.02, 0]} material={floorBeamMat}>
         <cylinderGeometry args={[1.04, 0.36, 2.26, 36, 1, true]} />
       </mesh>
@@ -487,23 +541,22 @@ export function AvatarThroneEnvironment({
         <cylinderGeometry args={[0.78, 0.42, 2.1, 36, 1, true]} />
       </mesh>
 
-      {/* Fine Optical Energy Sparks */}
+      {/* Fine Rising Sparks */}
       <points ref={sparksRef} geometry={sparkGeom}>
         <pointsMaterial
           color="#7dd3fc"
-          size={0.035}
+          size={0.032}
           transparent
-          opacity={0.7}
+          opacity={0.68}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
       </points>
 
       {/* =====================================================================
-          REALISTIC CYBER-EXECUTIVE TECH THRONE (Contoured Leather + Titanium)
+          REALISTIC ERGONOMIC TECH EXECUTIVE CHAIR + 3D MECHANICAL KEYBOARD
          ===================================================================== */}
       <group ref={throneGroupRef}>
-        {/* 5-Star Machined Aluminum Pedestal Base + Pneumatic Piston */}
         <group position={[0, 0, -0.06]}>
           {[0, 1, 2, 3, 4].map((idx) => {
             const ang = (idx / 5) * Math.PI * 2 + Math.PI / 10;
@@ -511,14 +564,10 @@ export function AvatarThroneEnvironment({
             const lz = Math.cos(ang) * 0.26;
             return (
               <group key={idx}>
-                <mesh
-                  position={[lx, -1.08, lz]}
-                  rotation={[0, ang, Math.PI / 2.15]}
-                >
+                <mesh position={[lx, -1.08, lz]} rotation={[0, ang, Math.PI / 2.15]}>
                   <capsuleGeometry args={[0.026, 0.44, 6, 12]} />
                   <meshStandardMaterial color="#94a3b8" metalness={0.88} roughness={0.24} />
                 </mesh>
-                {/* Floor caster pad */}
                 <mesh position={[lx * 1.75, -1.11, lz * 1.75]}>
                   <cylinderGeometry args={[0.032, 0.036, 0.05, 14]} />
                   <meshStandardMaterial color="#1e293b" metalness={0.5} roughness={0.4} />
@@ -526,7 +575,6 @@ export function AvatarThroneEnvironment({
               </group>
             );
           })}
-          {/* Center Hub + Chrome Hydraulic Cylinder */}
           <mesh position={[0, -1.03, 0]}>
             <cylinderGeometry args={[0.085, 0.11, 0.12, 24]} />
             <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.25} />
@@ -537,20 +585,16 @@ export function AvatarThroneEnvironment({
           </mesh>
         </group>
 
-        {/* Contoured Executive Seat Assembly + Dynamic Reclining Backrest */}
         <group ref={seatUnitRef} position={[0, 0, 0]}>
-          {/* Under-Seat Machined Titanium Cradle */}
           <mesh position={[0, -0.61, -0.04]}>
             <cylinderGeometry args={[0.24, 0.16, 0.08, 24]} />
             <meshStandardMaterial color="#1e293b" metalness={0.82} roughness={0.28} />
           </mesh>
 
-          {/* Ergonomic Seat Pan Core (Soft Matte Charcoal Leather) */}
           <mesh position={[0, -0.535, 0.02]} scale={[1.18, 0.34, 1.05]}>
             <sphereGeometry args={[0.31, 24, 16]} />
             <meshStandardMaterial color="#141824" roughness={0.58} metalness={0.12} />
           </mesh>
-          {/* Left & Right Thigh Bolster Cushions */}
           <mesh position={[-0.31, -0.505, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
             <capsuleGeometry args={[0.068, 0.46, 8, 16]} />
             <meshStandardMaterial color="#1e2433" roughness={0.52} metalness={0.16} />
@@ -559,13 +603,11 @@ export function AvatarThroneEnvironment({
             <capsuleGeometry args={[0.068, 0.46, 8, 16]} />
             <meshStandardMaterial color="#1e2433" roughness={0.52} metalness={0.16} />
           </mesh>
-          {/* Titanium Front Waterfall Trim */}
           <mesh position={[0, -0.525, 0.31]} rotation={[0, 0, Math.PI / 2]}>
             <capsuleGeometry args={[0.034, 0.56, 8, 16]} />
             <meshStandardMaterial color="#475569" metalness={0.85} roughness={0.25} />
           </mesh>
 
-          {/* Sculpted Metallic + Soft-Pad Armrests */}
           {([-1, 1] as const).map((dir) => (
             <group key={dir}>
               <mesh position={[dir * 0.41, -0.45, -0.04]} rotation={[0, 0, -dir * 0.2]}>
@@ -576,7 +618,6 @@ export function AvatarThroneEnvironment({
                 <capsuleGeometry args={[0.048, 0.42, 8, 16]} />
                 <meshStandardMaterial color="#171d2b" roughness={0.5} metalness={0.18} />
               </mesh>
-              {/* Thin Cyan Tech Accent along outer armrest */}
               <mesh position={[dir * 0.488, -0.325, 0.04]}>
                 <boxGeometry args={[0.008, 0.016, 0.38]} />
                 <meshBasicMaterial color={cyanHex} transparent opacity={0.85} />
@@ -584,58 +625,44 @@ export function AvatarThroneEnvironment({
             </group>
           ))}
 
-          {/* Articulated Reclining High-Back Spine + Wing Bolsters + Contoured Headrest */}
+          {/* Upright Synchronized Backrest + Cushioned Headrest */}
           <group ref={chairBackRef} position={[0, -0.52, -0.22]}>
-            {/* Structural Titanium Y-Spine Exoskeleton */}
-            <mesh position={[0, 0.44, -0.095]} rotation={[0.05, 0, 0]}>
+            <mesh position={[0, 0.44, -0.095]} rotation={[0.04, 0, 0]}>
               <capsuleGeometry args={[0.048, 0.78, 8, 16]} />
               <meshStandardMaterial color="#475569" metalness={0.9} roughness={0.22} />
             </mesh>
-
-            {/* Lower Lumbar Cushion */}
             <mesh position={[0, 0.22, -0.015]} scale={[1.15, 0.75, 0.45]}>
               <sphereGeometry args={[0.25, 22, 16]} />
               <meshStandardMaterial color="#182032" roughness={0.55} metalness={0.14} />
             </mesh>
-
-            {/* Main Upper Back Shell + Padding */}
             <mesh position={[0, 0.56, -0.04]} scale={[1.16, 1.45, 0.34]}>
               <sphereGeometry args={[0.28, 24, 18]} />
               <meshStandardMaterial color="#111622" roughness={0.56} metalness={0.15} />
             </mesh>
-
-            {/* Sculpted Side Shoulder Bolsters */}
-            <mesh position={[-0.27, 0.54, 0.01]} rotation={[0.08, 0, 0.14]}>
+            <mesh position={[-0.27, 0.54, 0.01]} rotation={[0.06, 0, 0.14]}>
               <capsuleGeometry args={[0.068, 0.54, 8, 16]} />
               <meshStandardMaterial color="#1e293b" roughness={0.48} metalness={0.22} />
             </mesh>
-            <mesh position={[0.27, 0.54, 0.01]} rotation={[0.08, 0, -0.14]}>
+            <mesh position={[0.27, 0.54, 0.01]} rotation={[0.06, 0, -0.14]}>
               <capsuleGeometry args={[0.068, 0.54, 8, 16]} />
               <meshStandardMaterial color="#1e293b" roughness={0.48} metalness={0.22} />
             </mesh>
-
-            {/* Thin Glowing Cyan Edge Piping on Both Side Wings */}
-            <mesh position={[-0.315, 0.55, 0.035]} rotation={[0.08, 0, 0.14]}>
+            <mesh position={[-0.315, 0.55, 0.035]} rotation={[0.06, 0, 0.14]}>
               <capsuleGeometry args={[0.008, 0.48, 6, 10]} />
               <meshBasicMaterial color={cyanHex} transparent opacity={0.82} />
             </mesh>
-            <mesh position={[0.315, 0.55, 0.035]} rotation={[0.08, 0, -0.14]}>
+            <mesh position={[0.315, 0.55, 0.035]} rotation={[0.06, 0, -0.14]}>
               <capsuleGeometry args={[0.008, 0.48, 6, 10]} />
               <meshBasicMaterial color={cyanHex} transparent opacity={0.82} />
             </mesh>
-
-            {/* Tall Titanium Neck Neckline Stem */}
             <mesh position={[0, 0.98, -0.045]}>
               <cylinderGeometry args={[0.042, 0.05, 0.16, 16]} />
               <meshStandardMaterial color="#64748b" metalness={0.88} roughness={0.22} />
             </mesh>
-
-            {/* Contoured Memory-Foam Executive Headrest Cushion */}
-            <mesh position={[0, 1.12, 0.025]} rotation={[0.08, 0, 0]} scale={[1.25, 0.78, 0.65]}>
+            <mesh position={[0, 1.12, 0.025]} rotation={[0.06, 0, 0]} scale={[1.25, 0.78, 0.65]}>
               <sphereGeometry args={[0.165, 22, 16]} />
               <meshStandardMaterial color="#161e2e" roughness={0.5} metalness={0.18} />
             </mesh>
-            {/* Gold KS Crest Pin on Headrest Rim */}
             <mesh position={[0, 1.24, -0.01]}>
               <boxGeometry args={[0.14, 0.022, 0.028]} />
               <meshStandardMaterial color="#f59e0b" metalness={0.88} roughness={0.2} />
@@ -644,40 +671,43 @@ export function AvatarThroneEnvironment({
         </group>
 
         {/* =====================================================================
-            ARTICULATED ILLUMINATED KEYBOARD DECK (Auto-positions under Typing hands)
+            REALISTIC 3D MECHANICAL KEYBOARD WITH INDIVIDUAL KEYCAPS & WRIST REST
            ===================================================================== */}
-        <group ref={keyboardGroupRef} position={[0, -0.22, 0.36]} rotation={[-0.22, 0, 0]}>
-          {/* Machined Brushed Aluminum Chassis */}
-          <mesh>
-            <boxGeometry args={[0.56, 0.022, 0.22]} />
-            <meshStandardMaterial color="#1e293b" metalness={0.86} roughness={0.24} />
+        <group ref={keyboardGroupRef} position={[0, -0.16, 0.36]} rotation={[-0.16, 0, 0]}>
+          {/* Brushed Titanium Chassis Tray */}
+          <mesh position={[0, 0, 0]}>
+            <boxGeometry args={[0.56, 0.02, 0.21]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.86} roughness={0.26} />
           </mesh>
-          {/* Illuminated Mechanical Key Matrix Top */}
-          <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[0.52, 0.19]} />
-            <meshStandardMaterial
-              ref={keyMatRef}
-              map={keyboardTex}
-              emissiveMap={keyboardTex}
-              emissive={new THREE.Color(isTypingPose ? "#38bdf8" : "#6366f1")}
-              emissiveIntensity={0.6}
-              roughness={0.35}
-              metalness={0.3}
-            />
-          </mesh>
-          {/* Subtle Cyan Underglow Bar */}
-          <mesh position={[0, -0.014, 0]}>
-            <boxGeometry args={[0.48, 0.005, 0.16]} />
+          {/* Illuminated Recessed Switch Bed */}
+          <mesh position={[0, 0.0108, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.51, 0.175]} />
             <meshBasicMaterial
-              color={isTypingPose ? "#38bdf8" : "#818cf8"}
+              ref={keyboardDeckGlowRef}
+              color={isTypingPose ? "#38bdf8" : "#6366f1"}
               transparent
-              opacity={isTypingPose ? 0.55 : 0.2}
+              opacity={0.55}
             />
+          </mesh>
+          {/* Beveled Matte Ergonomic Palm Wrist-Rest */}
+          <mesh position={[0, -0.004, 0.135]}>
+            <boxGeometry args={[0.54, 0.014, 0.058]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.65} metalness={0.15} />
+          </mesh>
+          {/* 56 Physical Sculpted 3D Keycaps Rendered in 1 Instanced Draw Call */}
+          <instancedMesh ref={keycapsMeshRef} args={[undefined, undefined, KEYCAP_LAYOUT.length]}>
+            <boxGeometry args={[1, 0.014, 0.024]} />
+            <meshStandardMaterial color="#111827" roughness={0.42} metalness={0.35} />
+          </instancedMesh>
+          {/* Supporting Slim Chrome Pivot Arm below Keyboard */}
+          <mesh position={[0, -0.04, -0.08]} rotation={[0.45, 0, 0]}>
+            <cylinderGeometry args={[0.014, 0.018, 0.14, 12]} />
+            <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.18} />
           </mesh>
         </group>
 
         {/* Hideable Floating HUD Info Screen */}
-        <group ref={screenGroupRef} position={[0.72, -0.02, 0.5]} rotation={[0, -0.45, 0]}>
+        <group ref={screenGroupRef} position={[0.72, 0.02, 0.5]} rotation={[0, -0.45, 0]}>
           <mesh>
             <planeGeometry args={[0.74, 0.46]} />
             <meshBasicMaterial map={screenTex} transparent opacity={0.95} side={THREE.DoubleSide} />
@@ -689,13 +719,17 @@ export function AvatarThroneEnvironment({
 }
 
 /**
- * Rigged Standing + Throne-Seated + Visible iPhone Texting Avatar Character
+ * Full-Body Rigged Avatar:
+ * 1) "wave" -> Friendly standing wave (full body immediately visible from frame 1!)
+ * 2) "sitting-typing" -> Upright on ergonomic chair typing on realistic 3D keyboard
+ * 3) "standing-texting" -> Pulls iPhone from pocket; holds clearly visible Pro iPhone (with Apple logo & 3-camera back)
  */
 export function RiggedAvatarDirector({
   pose,
   throneActive,
   speaking,
   isLight,
+  anisotropy,
   bodySyncRef,
   onReady,
   onFailed,
@@ -704,6 +738,7 @@ export function RiggedAvatarDirector({
   throneActive: boolean;
   speaking: boolean;
   isLight: boolean;
+  anisotropy: number;
   bodySyncRef: MutableRefObject<AvatarBodySync>;
   onReady: () => void;
   onFailed: () => void;
@@ -723,6 +758,10 @@ export function RiggedAvatarDirector({
   const phoneGroupRef = useRef<THREE.Group>(null);
   const autoYawRef = useRef<number>(-Math.PI / 2);
 
+  // Smooth pocket-draw animation when entering "standing-texting"
+  const phoneDrawProgressRef = useRef(0);
+  const wasTextingRef = useRef(false);
+
   const holoUniformsRef = useRef({
     uTime: { value: 0 },
     uSpeak: { value: 0 },
@@ -739,12 +778,24 @@ export function RiggedAvatarDirector({
   onReadyRef.current = onReady;
   onFailedRef.current = onFailed;
 
-  const phoneTex = useMemo(() => createPhoneScreenTexture(), []);
+  const phoneScreenTex = useMemo(() => {
+    const t = createPhoneScreenTexture();
+    t.anisotropy = anisotropy;
+    return t;
+  }, [anisotropy]);
+
+  const phoneBackTex = useMemo(() => {
+    const t = createIPhoneBackTexture();
+    t.anisotropy = anisotropy;
+    return t;
+  }, [anisotropy]);
+
   useEffect(() => {
     return () => {
-      phoneTex.dispose();
+      phoneScreenTex.dispose();
+      phoneBackTex.dispose();
     };
-  }, [phoneTex]);
+  }, [phoneScreenTex, phoneBackTex]);
 
   useEffect(() => {
     holoUniformsRef.current.uTint.value.set(isLight ? "#0ea5e9" : "#22d3ee");
@@ -757,12 +808,15 @@ export function RiggedAvatarDirector({
     const colorMap = texLoader.load("./assets/models/standing-color.jpg");
     colorMap.colorSpace = THREE.SRGBColorSpace;
     colorMap.flipY = false;
+    colorMap.anisotropy = anisotropy;
 
     const normalMap = texLoader.load("./assets/models/standing-normal.png");
     normalMap.flipY = false;
+    normalMap.anisotropy = anisotropy;
 
     const ormMap = texLoader.load("./assets/models/standing-orm.jpg");
     ormMap.flipY = false;
+    ormMap.anisotropy = anisotropy;
 
     const pbrMat = new THREE.MeshStandardMaterial({
       map: colorMap,
@@ -775,11 +829,10 @@ export function RiggedAvatarDirector({
       emissiveIntensity: 0.08,
       roughness: 0.78,
       metalness: 0.06,
-      transparent: true,
-      opacity: 1,
       side: THREE.FrontSide,
     });
 
+    // Fast shimmering full-body scan wave WITHOUT half-body vertex/pixel discarding!
     pbrMat.onBeforeCompile = (shader) => {
       shader.uniforms.uHoloTime = holoUniformsRef.current.uTime;
       shader.uniforms.uHoloSpeak = holoUniformsRef.current.uSpeak;
@@ -815,16 +868,14 @@ uniform vec3 uHoloTint;`
         )
         .replace(
           "#include <dithering_fragment>",
-          `float revealY = mix(-1.26, 1.32, smoothstep(0.0, 1.0, uHoloReveal));
-float hDelta = vHoloWorldPos.y - revealY;
-if (uHoloReveal < 0.995 && hDelta > 0.06) discard;
-float beamBand = (uHoloReveal < 0.995) ? exp(-abs(hDelta) * 26.0) : 0.0;
+          `float scanY = mix(-1.25, 1.35, smoothstep(0.0, 1.0, uHoloReveal));
+float hDelta = vHoloWorldPos.y - scanY;
+float beamBand = (uHoloReveal < 0.995) ? exp(-abs(hDelta) * 22.0) * 1.15 : 0.0;
 vec3 holoViewDir = normalize(vViewPosition);
 float rim = pow(1.0 - max(0.0, dot(normalize(vNormal), holoViewDir)), 2.8);
 float scanLine = 0.5 + 0.5 * sin(vHoloWorldPos.y * 42.0 - uHoloTime * 5.0);
 float aura = (0.14 + 0.14 * uHoloSpeak + 0.08 * scanLine) * rim;
-gl_FragColor.rgb += uHoloTint * (aura + beamBand * 1.65);
-gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloReveal), 0.0, 1.0);
+gl_FragColor.rgb += uHoloTint * (aura + beamBand);
 #include <dithering_fragment>`
         );
     };
@@ -929,7 +980,7 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
         setModel(charRoot);
         onReadyRef.current();
 
-        // Stream extra Mixamo clips asynchronously
+        // Stream the 2 active Mixamo clips (cached fast!)
         const entries = Object.entries(CLIP_URLS) as [
           Exclude<AvatarPoseName, "wave">,
           string,
@@ -937,7 +988,7 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
         await Promise.all(
           entries.map(async ([key, url]) => {
             try {
-              const res = await fetch(url);
+              const res = await fetch(url, { cache: "force-cache" });
               if (!res.ok || disposed) return;
               const data = (await res.json()) as CompactClipJson;
               if (disposed) return;
@@ -969,9 +1020,9 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
       normalMap.dispose();
       ormMap.dispose();
     };
-  }, []);
+  }, [anisotropy]);
 
-  // Crossfade smoothly whenever desired pose updates
+  // Crossfade smoothly whenever pose switches
   useEffect(() => {
     const prevKey = currentPoseRef.current;
     const nextAction = actionsRef.current[pose];
@@ -983,6 +1034,12 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
       }
       currentPoseRef.current = pose;
     }
+    if (pose === "standing-texting" && !wasTextingRef.current) {
+      wasTextingRef.current = true;
+      phoneDrawProgressRef.current = 0;
+    } else if (pose !== "standing-texting") {
+      wasTextingRef.current = false;
+    }
   }, [pose]);
 
   useFrame(({ clock }, delta) => {
@@ -992,7 +1049,7 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
     const revealElapsed = t - revealStartRef.current;
 
     holoUniformsRef.current.uTime.value = t;
-    holoUniformsRef.current.uReveal.value = Math.min(1, revealElapsed / 2.05);
+    holoUniformsRef.current.uReveal.value = Math.min(1, revealElapsed / 0.65);
     holoUniformsRef.current.uSpeak.value = THREE.MathUtils.lerp(
       holoUniformsRef.current.uSpeak.value,
       speaking ? 1 : 0,
@@ -1012,24 +1069,21 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
     const activeAct = actionsRef.current[currentPoseRef.current];
     if (activeAct) {
       if (currentPoseRef.current === "wave") {
-        activeAct.setEffectiveTimeScale(0.55);
+        activeAct.setEffectiveTimeScale(0.65);
       } else if (currentPoseRef.current === "sitting-typing") {
-        activeAct.setEffectiveTimeScale(1.15);
-      } else if (currentPoseRef.current === "sitting-talking") {
-        activeAct.setEffectiveTimeScale(speaking ? 1.0 : 0.72);
+        activeAct.setEffectiveTimeScale(1.18);
       } else {
-        activeAct.setEffectiveTimeScale(0.85);
+        activeAct.setEffectiveTimeScale(1.25);
       }
     }
 
     mixerRef.current?.update(dt);
 
-    // Very subtle breathing only — NO annoying vertical head/neck bobbing!
+    // Subtle natural breathing; zero neck nodding/bobbing
     if (spineBoneRef.current) {
       spineBoneRef.current.rotation.x += Math.sin(t * 2.0) * 0.015;
     }
 
-    // Confident composed gaze tracking cursor slightly (zero vertical speech nodding!)
     const yaw = THREE.MathUtils.clamp(pointer.x * 0.16, -0.22, 0.22);
     const pitch = THREE.MathUtils.clamp(-pointer.y * 0.06, -0.08, 0.08);
     if (headBoneRef.current) {
@@ -1041,33 +1095,22 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
     }
 
     if (rootRef.current && model) {
-      const isSeated =
-        throneActive &&
-        (currentPoseRef.current === "male-sitting" ||
-          currentPoseRef.current === "sitting-rubbing" ||
-          currentPoseRef.current === "sitting-talking" ||
-          currentPoseRef.current === "sitting-typing");
+      const isSeated = throneActive && currentPoseRef.current === "sitting-typing";
 
       model.updateMatrixWorld(true);
 
-      // Anchor pelvis cleanly onto the ergonomic seat cushion without clipping into backrest
       if (isSeated && hipsBoneRef.current) {
         const hipsW = new THREE.Vector3();
         hipsBoneRef.current.getWorldPosition(hipsW);
         const targetOffsetY = model.position.y + (-0.43 - hipsW.y);
-        model.position.y = THREE.MathUtils.lerp(model.position.y, targetOffsetY, 0.14);
-        const forwardShift =
-          currentPoseRef.current === "male-sitting" ||
-          currentPoseRef.current === "sitting-rubbing"
-            ? 0.06
-            : 0.02;
-        model.position.z = THREE.MathUtils.lerp(model.position.z, forwardShift, 0.12);
+        model.position.y = THREE.MathUtils.lerp(model.position.y, targetOffsetY, 0.15);
+        model.position.z = THREE.MathUtils.lerp(model.position.z, 0.03, 0.14);
       } else if (footBoneRef.current) {
         const footW = new THREE.Vector3();
         footBoneRef.current.getWorldPosition(footW);
         const targetStandY = model.position.y + (-1.14 - (footW.y - 0.09));
-        model.position.y = THREE.MathUtils.lerp(model.position.y, targetStandY, 0.14);
-        model.position.z = THREE.MathUtils.lerp(model.position.z, 0, 0.12);
+        model.position.y = THREE.MathUtils.lerp(model.position.y, targetStandY, 0.15);
+        model.position.z = THREE.MathUtils.lerp(model.position.z, 0, 0.14);
       }
 
       const aspect = size.width / Math.max(size.height, 1);
@@ -1081,7 +1124,6 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
         THREE.MathUtils.lerp(rootRef.current.scale.x, baseScale, 0.1)
       );
 
-      // Publish live bone positions to Throne chair, Keyboard & iPhone
       model.updateMatrixWorld(true);
       if (hipsBoneRef.current) hipsBoneRef.current.getWorldPosition(bodySyncRef.current.hipsPos);
       if (spine2BoneRef.current) {
@@ -1098,22 +1140,41 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
       }
       bodySyncRef.current.valid = true;
 
-      // World-space Smartphone cleanly cupped in front of his hands during standing-texting!
+      // Pocket-Draw -> Cupped-Hands Pro iPhone synced 100% with real RightHand & LeftHand proximity
       if (phoneGroupRef.current) {
         const isTexting = currentPoseRef.current === "standing-texting";
         phoneGroupRef.current.visible = isTexting;
         if (isTexting && bodySyncRef.current.valid) {
-          const midX =
-            (bodySyncRef.current.leftHandPos.x + bodySyncRef.current.rightHandPos.x) * 0.5;
-          const midY =
-            (bodySyncRef.current.leftHandPos.y + bodySyncRef.current.rightHandPos.y) * 0.5;
-          const midZ =
-            (bodySyncRef.current.leftHandPos.z + bodySyncRef.current.rightHandPos.z) * 0.5;
+          const rHand = bodySyncRef.current.rightHandPos;
+          const lHand = bodySyncRef.current.leftHandPos;
+          const handDist = rHand.distanceTo(lHand);
+          // Blend smoothly from Right Palm (during pocket pull) into Cupped Mid-Hands once hands meet
+          const cupFactor = 1 - THREE.MathUtils.smoothstep(handDist, 0.16, 0.34);
 
-          const desiredPos = new THREE.Vector3(midX + 0.01, midY + 0.04, midZ + 0.065);
-          phoneGroupRef.current.position.lerp(desiredPos, 0.32);
-          // Angled clearly so both Kamlesh and the viewer clearly see the glowing iPhone screen + chassis
-          phoneGroupRef.current.rotation.set(-0.62, 0.22, -0.06);
+          const rightPalmAnchor = new THREE.Vector3(
+            rHand.x - 0.015,
+            rHand.y + 0.045,
+            rHand.z + 0.048
+          );
+          const midHandsAnchor = new THREE.Vector3(
+            (lHand.x + rHand.x) * 0.5 + 0.01,
+            (lHand.y + rHand.y) * 0.5 + 0.03,
+            (lHand.z + rHand.z) * 0.5 + 0.056
+          );
+          const targetAnchor = rightPalmAnchor.lerp(midHandsAnchor, cupFactor);
+
+          phoneDrawProgressRef.current = Math.min(1, phoneDrawProgressRef.current + dt / 0.35);
+          if (phoneDrawProgressRef.current < 0.25) {
+            phoneGroupRef.current.position.copy(targetAnchor);
+          } else {
+            phoneGroupRef.current.position.lerp(targetAnchor, 0.42);
+          }
+          // Back of Pro iPhone (+Z) faces viewer cleanly with realistic subtle ergonomic tilt
+          phoneGroupRef.current.rotation.set(
+            THREE.MathUtils.lerp(0.62, 0.26, cupFactor),
+            -0.2 * cupFactor,
+            0.06 * cupFactor
+          );
         }
       }
     }
@@ -1123,22 +1184,68 @@ gl_FragColor.a *= clamp(smoothstep(0.07, -0.02, hDelta) + step(0.995, uHoloRevea
     <group>
       <group ref={rootRef}>{model && <primitive object={model} />}</group>
 
-      {/* Crisp World-Tracked Smartphone clearly visible inside Kamlesh's texting hands */}
+      {/* Realistic iPhone Pro Natural Titanium (Screen toward Kamlesh, Silver Back + Obsidian Apple Logo + 3 Cameras toward Viewer) */}
       <group ref={phoneGroupRef} visible={false}>
-        {/* Sleek brushed titanium chassis */}
-        <mesh>
-          <boxGeometry args={[0.095, 0.192, 0.012]} />
-          <meshStandardMaterial color="#1e293b" metalness={0.92} roughness={0.18} />
+        {/* Brushed Titanium Unibody Frame */}
+        <mesh frustumCulled={false}>
+          <boxGeometry args={[0.128, 0.254, 0.015]} />
+          <meshStandardMaterial color="#94a3b8" metalness={0.92} roughness={0.2} />
         </mesh>
-        {/* Glowing iPhone AI chat display */}
-        <mesh position={[0, 0, 0.0072]}>
-          <planeGeometry args={[0.086, 0.182]} />
-          <meshBasicMaterial map={phoneTex} toneMapped={false} />
+
+        {/* Back Silver-Titanium Frosted Glass + Crisp Obsidian Apple Logo (+Z facing viewer camera) */}
+        <mesh position={[0, 0, 0.008]} frustumCulled={false}>
+          <planeGeometry args={[0.122, 0.246]} />
+          <meshStandardMaterial
+            map={phoneBackTex}
+            roughness={0.28}
+            metalness={0.22}
+          />
         </mesh>
-        {/* Subtle rear Triple-Camera island detail */}
-        <mesh position={[-0.022, 0.062, -0.007]}>
-          <boxGeometry args={[0.036, 0.038, 0.004]} />
-          <meshStandardMaterial color="#0f172a" metalness={0.95} roughness={0.15} />
+
+        {/* Raised Pro Triple-Camera Bump Island (Top-Left of Backplate) */}
+        <group position={[-0.027, 0.078, 0.011]}>
+          <mesh frustumCulled={false}>
+            <boxGeometry args={[0.054, 0.058, 0.0065]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.78} roughness={0.22} />
+          </mesh>
+          {/* 3 Sapphire Optical Camera Lenses */}
+          {(
+            [
+              [-0.013, 0.015],
+              [-0.013, -0.015],
+              [0.014, 0.0],
+            ] as const
+          ).map(([lx, ly], idx) => (
+            <group key={idx} position={[lx, ly, 0.0042]} rotation={[Math.PI / 2, 0, 0]}>
+              <mesh frustumCulled={false}>
+                <cylinderGeometry args={[0.0102, 0.0108, 0.0042, 20]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.96} roughness={0.14} />
+              </mesh>
+              <mesh position={[0, 0.0023, 0]} frustumCulled={false}>
+                <cylinderGeometry args={[0.0074, 0.0074, 0.001, 18]} />
+                <meshBasicMaterial color="#020617" />
+              </mesh>
+              <mesh position={[0.0024, 0.003, 0.0012]} frustumCulled={false}>
+                <circleGeometry args={[0.0022, 10]} />
+                <meshBasicMaterial color="#38bdf8" />
+              </mesh>
+            </group>
+          ))}
+          {/* Warm LED Flash + LiDAR */}
+          <mesh position={[0.014, 0.016, 0.004]} frustumCulled={false}>
+            <circleGeometry args={[0.0048, 12]} />
+            <meshBasicMaterial color="#fef08a" />
+          </mesh>
+          <mesh position={[0.014, -0.016, 0.004]} frustumCulled={false}>
+            <circleGeometry args={[0.0048, 12]} />
+            <meshBasicMaterial color="#090d16" />
+          </mesh>
+        </group>
+
+        {/* Inner Glowing OLED Screen facing Kamlesh's face (-Z side) */}
+        <mesh position={[0, 0, -0.008]} rotation={[0, Math.PI, 0]} frustumCulled={false}>
+          <planeGeometry args={[0.118, 0.24]} />
+          <meshBasicMaterial map={phoneScreenTex} toneMapped={false} />
         </mesh>
       </group>
     </group>

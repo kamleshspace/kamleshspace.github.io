@@ -123,6 +123,41 @@ class GameSoundEngine {
     this.playTone(660, 0.38, "sine", 0.055, 210, 0);
     this.playTone(440, 0.32, "triangle", 0.045, 160, 0.08);
   }
+
+  /** Tactile futuristic button feedback chime */
+  uiButtonClick() {
+    this.playTone(540, 0.055, "sine", 0.06, 860, 0);
+  }
+
+  /** Friendly futuristic harmonic greeting chord while waving */
+  waveHelloSound() {
+    this.playTone(440, 0.22, "sine", 0.05, 587.33, 0);
+    this.playTone(587.33, 0.26, "triangle", 0.045, 783.99, 0.09);
+  }
+
+  /** Crisp mechanical keyboard key click synced with typing hands */
+  keyClickSound() {
+    const jitter = 0.88 + Math.random() * 0.26;
+    this.playTone(170 * jitter, 0.032, "triangle", 0.052, 82, 0);
+    this.playTone(1450 * jitter, 0.018, "sine", 0.025, 620, 0);
+  }
+
+  /** Pocket draw & phone wake lock chime when pulling out iPhone */
+  phoneDrawSound() {
+    this.playTone(280, 0.14, "sine", 0.05, 540, 0);
+    this.playTone(880, 0.12, "triangle", 0.04, 1320, 0.08);
+  }
+
+  /** Soft subtle glass-screen thumb tap while texting on iPhone */
+  phoneTextTapSound() {
+    const jitter = 0.92 + Math.random() * 0.18;
+    this.playTone(960 * jitter, 0.022, "sine", 0.032, 480, 0);
+  }
+
+  /** Unlock audio context cleanly during direct button click gesture */
+  unlock() {
+    this.getCtx();
+  }
 }
 
 export const gameAudio = new GameSoundEngine();

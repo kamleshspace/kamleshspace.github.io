@@ -11,10 +11,11 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Canvas } from "@react-three/fiber";
-import { ArrowLeft, Bot, Eye, EyeOff, Send, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Bot, Eye, EyeOff, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { OWNER } from "../data/portfolioData";
 import { AVATAR_QUICK_CHIPS, answerPortfolioQuestion } from "../utils/avatarKnowledge";
 import { gameAudio } from "../utils/gameAudio";
+import { getDevicePerfProfile } from "../utils/deviceTier";
 import {
   type AvatarPoseName,
   AvatarThroneEnvironment,
@@ -61,12 +62,46 @@ const INITIAL_MESSAGES: ChatMessage[] = [
 
 const POSE_LABELS: Record<AvatarPoseName, string> = {
   wave: "Waving Hello",
-  "male-sitting": "Seated on Throne",
-  "sitting-rubbing": "Relaxed on Throne",
-  "sitting-talking": "Talking",
-  "sitting-typing": "Typing...",
-  "standing-texting": "Texting on Phone",
+  "sitting-typing": "Typing on Keyboard",
+  "standing-texting": "Using iPhone",
 };
+
+const HINDI_GREETING_SPEECH =
+  "हेलो, मैं कमलेश का अवतार हूँ, आप कुछ भी टाइप करके पूछ सकते हो मुझसे।";
+
+function speakHindiGreeting(enabled: boolean) {
+  if (!enabled || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utter = new SpeechSynthesisUtterance(HINDI_GREETING_SPEECH);
+    utter.lang = "hi-IN";
+    utter.rate = 0.96;
+    utter.pitch = 1.0;
+    utter.volume = 0.95;
+
+    const voices = synth.getVoices();
+    const hiVoice =
+      voices.find((v) => v.lang.toLowerCase().startsWith("hi")) ||
+      voices.find((v) => /hindi|हिन्दी|swara|madhur|hemant|kalpana|google हिन्दी/i.test(v.name)) ||
+      voices.find((v) => v.lang.toLowerCase().includes("in"));
+    if (hiVoice) utter.voice = hiVoice;
+
+    synth.speak(utter);
+  } catch {
+    // Ignore restricted speech environments cleanly
+  }
+}
+
+function stopSpeech() {
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Safe fallback
+    }
+  }
+}
 
 export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModalProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
@@ -79,6 +114,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
   const [showThroneScreen, setShowThroneScreen] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [typingPulse, setTypingPulse] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   const modalRef = useRef<HTMLDivElement>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -89,30 +125,27 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
 
   const streamTimerRef = useRef<number | null>(null);
   const speakTimerRef = useRef<number | null>(null);
-  const summonTimerRef = useRef<number | null>(null);
-  const typingIdleTimerRef = useRef<number | null>(null);
+  const voiceTimerRef = useRef<number | null>(null);
+  const wavePhaseTimerRef = useRef<number | null>(null);
   const replyLeadTimerRef = useRef<number | null>(null);
-  const vanishTimerRef = useRef<number | null>(null);
-  const seatCycleTimerRef = useRef<number | null>(null);
+  const poseSoundLoopRef = useRef<number | null>(null);
   const throneActiveRef = useRef(false);
+  const soundEnabledRef = useRef(true);
 
   throneActiveRef.current = throneActive;
+  soundEnabledRef.current = soundEnabled;
   const isLight = theme === "light";
 
-  const maxDpr = useMemo(
-    () => (typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 1.5) : 1),
-    []
-  );
+  const perf = useMemo(() => getDevicePerfProfile(), []);
 
   const clearAllChoreoTimers = useCallback(() => {
     [
       streamTimerRef,
       speakTimerRef,
-      summonTimerRef,
-      typingIdleTimerRef,
+      voiceTimerRef,
+      wavePhaseTimerRef,
       replyLeadTimerRef,
-      vanishTimerRef,
-      seatCycleTimerRef,
+      poseSoundLoopRef,
     ].forEach((ref) => {
       if (ref.current !== null) {
         window.clearTimeout(ref.current);
@@ -122,53 +155,60 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     });
   }, []);
 
-  // Reset inactivity timer: after 15s of no interaction on Throne, dissolve Throne & stand texting
-  const scheduleInactivityStandUp = useCallback(() => {
-    if (vanishTimerRef.current) window.clearTimeout(vanishTimerRef.current);
-    vanishTimerRef.current = window.setTimeout(() => {
-      if (throneActiveRef.current) {
-        gameAudio.throneVanishSound();
-        setThroneActive(false);
-        setPose("standing-texting");
-      }
-    }, 15000);
+  const switchToPhoneStandby = useCallback(() => {
+    if (throneActiveRef.current) {
+      if (soundEnabledRef.current) gameAudio.throneVanishSound();
+      setThroneActive(false);
+    }
+    if (soundEnabledRef.current) gameAudio.phoneDrawSound();
+    setPose("standing-texting");
   }, []);
 
-  const ensureSeatedOnThrone = useCallback(() => {
+  const switchToTypingChair = useCallback(() => {
     if (!throneActiveRef.current) {
-      gameAudio.throneSummonSound();
+      if (soundEnabledRef.current) gameAudio.throneSummonSound();
       setThroneActive(true);
     }
-    scheduleInactivityStandUp();
-  }, [scheduleInactivityStandUp]);
+    setPose("sitting-typing");
+  }, []);
 
-  // Subtle alternation between Regal Sitting Pose & Sitting Rubbing Arm while idle on Throne
+  // Toggle sound cleanly
   useEffect(() => {
-    if (!open || !throneActive) return;
-    if (pose !== "male-sitting" && pose !== "sitting-rubbing") return;
+    gameAudio.muted = !soundEnabled;
+    if (!soundEnabled) stopSpeech();
+  }, [soundEnabled]);
 
-    seatCycleTimerRef.current = window.setTimeout(() => {
-      setPose((prev) =>
-        prev === "male-sitting"
-          ? "sitting-rubbing"
-          : prev === "sitting-rubbing"
-            ? "male-sitting"
-            : prev
-      );
-    }, 6200);
+  // Pose-synced ambient interaction sound effects (Mechanical Typing clicks / iPhone taps / Wave chime)
+  useEffect(() => {
+    if (poseSoundLoopRef.current) {
+      window.clearInterval(poseSoundLoopRef.current);
+      poseSoundLoopRef.current = null;
+    }
+    if (!open || !soundEnabled) return;
+
+    if (pose === "sitting-typing") {
+      poseSoundLoopRef.current = window.setInterval(() => {
+        if (soundEnabledRef.current) gameAudio.keyClickSound();
+      }, 220);
+    } else if (pose === "standing-texting") {
+      poseSoundLoopRef.current = window.setInterval(() => {
+        if (soundEnabledRef.current) gameAudio.phoneTextTapSound();
+      }, 640);
+    }
 
     return () => {
-      if (seatCycleTimerRef.current) {
-        window.clearTimeout(seatCycleTimerRef.current);
-        seatCycleTimerRef.current = null;
+      if (poseSoundLoopRef.current) {
+        window.clearInterval(poseSoundLoopRef.current);
+        poseSoundLoopRef.current = null;
       }
     };
-  }, [open, throneActive, pose]);
+  }, [open, pose, soundEnabled]);
 
-  // Hermetic scroll lock + opening sequence: Wave (2.8s) -> Overhead Reflection + Throne Summon -> Sit
+  // Hermetic scroll lock + Extended Waving Greeting (~5.6s) + Hindi Voice (~1.25s) -> Pull out iPhone
   useEffect(() => {
     if (!open) {
       clearAllChoreoTimers();
+      stopSpeech();
       setIsSpeaking(false);
       setAvatarReady(false);
       setAvatarFailed(false);
@@ -196,19 +236,32 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     bodyEl.style.overflow = "hidden";
     htmlEl.style.overflow = "hidden";
 
+    // Pre-warm voices list if browser hasn't populated them yet
+    try {
+      window.speechSynthesis?.getVoices();
+    } catch {
+      // Ignore
+    }
+
     setPose("wave");
     setThroneActive(false);
     setShowThroneScreen(true);
     setIsSpeaking(true);
-    speakTimerRef.current = window.setTimeout(() => setIsSpeaking(false), 2100);
 
-    // After initial greeting wave (~2.85s), summon Throne with dramatic portal & sound and sit
-    summonTimerRef.current = window.setTimeout(() => {
-      gameAudio.throneSummonSound();
-      setThroneActive(true);
-      setPose("male-sitting");
-      scheduleInactivityStandUp();
-    }, 2850);
+    // 1.25s after opening: play friendly wave chime & Hindi spoken greeting!
+    voiceTimerRef.current = window.setTimeout(() => {
+      if (soundEnabledRef.current) {
+        gameAudio.waveHelloSound();
+        speakHindiGreeting(true);
+      }
+    }, 1250);
+
+    speakTimerRef.current = window.setTimeout(() => setIsSpeaking(false), 3800);
+
+    // Keep friendly Waving visible smoothly for 5.8s, then pull iPhone out of pocket
+    wavePhaseTimerRef.current = window.setTimeout(() => {
+      switchToPhoneStandby();
+    }, 5800);
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -264,8 +317,9 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
       htmlEl.style.overflow = prevHtmlOverflow;
       window.scrollTo(0, savedScrollY);
       clearAllChoreoTimers();
+      stopSpeech();
     };
-  }, [open, onClose, clearAllChoreoTimers, scheduleInactivityStandUp]);
+  }, [open, onClose, clearAllChoreoTimers, switchToPhoneStandby]);
 
   useEffect(() => {
     if (!open || messages.length <= 1) return;
@@ -275,44 +329,32 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     }
   }, [messages, open]);
 
-  // Hover on typing bar or typing -> sit upright on Throne keyboard; Send -> Reply -> Stand up with iPhone!
+  // Hover on typing box or typing -> Chair + Keyboard Typing pose; Send & finish -> Stand holding iPhone
   const handleTypingZoneHover = (hovering: boolean) => {
     if (!open || isSpeaking) return;
     if (hovering) {
-      if (summonTimerRef.current) {
-        window.clearTimeout(summonTimerRef.current);
-        summonTimerRef.current = null;
+      if (wavePhaseTimerRef.current) {
+        window.clearTimeout(wavePhaseTimerRef.current);
+        wavePhaseTimerRef.current = null;
       }
-      ensureSeatedOnThrone();
-      setPose("sitting-typing");
+      switchToTypingChair();
     } else if (!inputValue.trim() && throneActiveRef.current) {
-      setPose("male-sitting");
+      switchToPhoneStandby();
     }
   };
 
   const handleInputChange = (val: string) => {
     setInputValue(val);
     setTypingPulse((p) => (p + 1) % 1000);
-    if (summonTimerRef.current) {
-      window.clearTimeout(summonTimerRef.current);
-      summonTimerRef.current = null;
-    }
-    ensureSeatedOnThrone();
+    if (soundEnabled) gameAudio.keyClickSound();
 
-    if (typingIdleTimerRef.current) {
-      window.clearTimeout(typingIdleTimerRef.current);
-      typingIdleTimerRef.current = null;
+    if (wavePhaseTimerRef.current) {
+      window.clearTimeout(wavePhaseTimerRef.current);
+      wavePhaseTimerRef.current = null;
     }
 
     if (val.trim().length > 0) {
-      setPose("sitting-typing");
-      typingIdleTimerRef.current = window.setTimeout(() => {
-        if (throneActiveRef.current && !isSpeaking) {
-          setPose("sitting-typing");
-        }
-      }, 900);
-    } else if (throneActiveRef.current) {
-      setPose("male-sitting");
+      switchToTypingChair();
     }
   };
 
@@ -320,20 +362,17 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     const trimmed = rawText.trim();
     if (!trimmed) return;
 
+    if (soundEnabled) gameAudio.uiButtonClick();
     if (streamTimerRef.current) window.clearInterval(streamTimerRef.current);
     if (speakTimerRef.current) window.clearTimeout(speakTimerRef.current);
-    if (typingIdleTimerRef.current) window.clearTimeout(typingIdleTimerRef.current);
     if (replyLeadTimerRef.current) window.clearTimeout(replyLeadTimerRef.current);
-    if (summonTimerRef.current) {
-      window.clearTimeout(summonTimerRef.current);
-      summonTimerRef.current = null;
-    }
-    if (vanishTimerRef.current) {
-      window.clearTimeout(vanishTimerRef.current);
-      vanishTimerRef.current = null;
+    if (wavePhaseTimerRef.current) {
+      window.clearTimeout(wavePhaseTimerRef.current);
+      wavePhaseTimerRef.current = null;
     }
 
-    ensureSeatedOnThrone();
+    stopSpeech();
+    switchToTypingChair();
 
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
@@ -350,14 +389,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
       { id: avatarId, sender: "avatar", text: "", chips: reply.followUpChips },
     ]);
     setInputValue("");
-
-    // Type query briefly on keyboard -> deliver answer seated -> stand up with iPhone in hand!
-    setPose("sitting-typing");
     setIsSpeaking(true);
-
-    replyLeadTimerRef.current = window.setTimeout(() => {
-      setPose("sitting-talking");
-    }, 300);
 
     let cursor = 0;
     const stepSize = Math.max(8, Math.ceil(fullText.length / 26));
@@ -372,12 +404,8 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
         streamTimerRef.current = null;
         speakTimerRef.current = window.setTimeout(() => {
           setIsSpeaking(false);
-          if (throneActiveRef.current) {
-            gameAudio.throneVanishSound();
-            setThroneActive(false);
-          }
-          setPose("standing-texting");
-        }, 1250);
+          switchToPhoneStandby();
+        }, 1200);
       }
     }, 34);
   };
@@ -400,7 +428,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
         isLight ? "bg-[#eef4ff]/84 text-slate-900" : "bg-[#05030e]/84 text-white"
       }`}
     >
-      {/* Theme-Aware Bright Screen Ignition Flare on Launch */}
+      {/* Fast Hologram Ignition Flare */}
       <div
         aria-hidden="true"
         className={`holo-ignition-flare pointer-events-none fixed inset-0 z-50 ${
@@ -410,7 +438,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
         }`}
       />
 
-      {/* Ambient Arena Backdrop Glow */}
+      {/* Ambient Arena Glow */}
       <div
         className={`pointer-events-none absolute inset-0 ${
           isLight
@@ -420,7 +448,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
         aria-hidden="true"
       />
 
-      {/* Top Header Bar: KAMLESH AVATAR AI + Hide Screen + Back to Home */}
+      {/* Top Header Bar: KAMLESH AVATAR AI + Sound Toggle + Hide Screen + Back to Home */}
       <header className="relative z-10 mx-auto flex w-full max-w-[min(1400px,96vw)] shrink-0 items-center justify-between gap-2 px-3 pt-3 pb-2 sm:px-6 sm:pt-4">
         <div
           className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 backdrop-blur-md ${
@@ -452,10 +480,31 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              gameAudio.uiButtonClick();
+              setSoundEnabled((s) => !s);
+            }}
+            aria-label={soundEnabled ? "Mute Avatar Sound" : "Enable Avatar Sound"}
+            title={soundEnabled ? "Sound On" : "Muted"}
+            className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold backdrop-blur-md transition ${
+              isLight
+                ? "border-sky-400/35 bg-white/85 text-slate-700 hover:bg-sky-50"
+                : "border-cyan-400/30 bg-white/10 text-cyan-200 hover:bg-cyan-500/20"
+            }`}
+          >
+            {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            <span className="hidden md:inline">{soundEnabled ? "Audio On" : "Muted"}</span>
+          </button>
+
           {throneActive && (
             <button
               type="button"
-              onClick={() => setShowThroneScreen((s) => !s)}
+              onClick={() => {
+                if (soundEnabled) gameAudio.uiButtonClick();
+                setShowThroneScreen((s) => !s);
+              }}
               className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] sm:text-xs font-semibold backdrop-blur-md transition ${
                 isLight
                   ? "border-purple-400/35 bg-white/85 text-purple-800 hover:bg-purple-50"
@@ -504,7 +553,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
         </div>
       </header>
 
-      {/* Main Stage: Top/Center 3D Arena + Throne + Avatar & Bottom Text Chat */}
+      {/* Main Stage */}
       <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-4xl 2xl:max-w-5xl flex-1 flex-col gap-2.5 sm:gap-3.5 px-3 pb-3 sm:px-6 sm:pb-5">
         {/* TOP / CENTER 3D ARENA */}
         <div
@@ -514,7 +563,6 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
               : "border-purple-400/30 bg-[#080a1a]/70 shadow-[0_0_60px_rgba(168,85,247,0.16)]"
           }`}
         >
-          {/* Portal Backlight Glow */}
           <div
             className={`pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[90%] w-72 sm:w-96 blur-2xl ${
               isLight
@@ -566,7 +614,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
                 {pose === "sitting-typing"
                   ? "Typing"
                   : pose === "wave"
-                    ? "Greeting"
+                    ? "Namaste"
                     : "Replying"}
               </span>
               <div className="flex h-3.5 items-end gap-[3px]">
@@ -581,20 +629,6 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
                   />
                 ))}
               </div>
-            </div>
-          )}
-
-          {!avatarReady && !avatarFailed && (
-            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-              <span
-                className={`rounded-full border px-4 py-1.5 text-xs font-semibold backdrop-blur-md ${
-                  isLight
-                    ? "border-sky-400/45 bg-white/85 text-sky-800"
-                    : "border-purple-400/35 bg-black/70 text-purple-200"
-                }`}
-              >
-                Summoning Kamlesh Avatar...
-              </span>
             </div>
           )}
 
@@ -620,13 +654,10 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
             ) : (
               <Canvas
                 shadows={false}
-                dpr={maxDpr}
+                dpr={perf.dpr}
                 camera={{ position: [0, -0.02, 4.35], fov: 38 }}
                 gl={{
-                  antialias:
-                    typeof window !== "undefined"
-                      ? !window.matchMedia("(pointer: coarse)").matches
-                      : true,
+                  antialias: perf.tier !== "lite",
                   alpha: true,
                   powerPreference: "high-performance",
                 }}
@@ -649,6 +680,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
                   typingPulse={typingPulse}
                   speaking={isSpeaking}
                   isLight={isLight}
+                  anisotropy={perf.anisotropy}
                   bodySyncRef={bodySyncRef}
                 />
                 <RiggedAvatarDirector
@@ -656,6 +688,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
                   throneActive={throneActive}
                   speaking={isSpeaking}
                   isLight={isLight}
+                  anisotropy={perf.anisotropy}
                   bodySyncRef={bodySyncRef}
                   onReady={() => setAvatarReady(true)}
                   onFailed={() => setAvatarFailed(true)}
@@ -732,6 +765,7 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
               ref={inputRef}
               type="text"
               value={inputValue}
+              onFocus={() => handleTypingZoneHover(true)}
               onChange={(e) => handleInputChange(e.target.value)}
               placeholder="Ask about Kamlesh's projects, skills, games, resume, or CV..."
               aria-label="Ask Kamlesh Avatar AI a question"

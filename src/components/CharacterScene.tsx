@@ -31,15 +31,17 @@ function warmUpStandingAssets() {
     "./assets/models/standing-color.jpg",
     "./assets/models/standing-normal.png",
     "./assets/models/standing-orm.jpg",
+    "./assets/models/clips/sitting-typing.json",
+    "./assets/models/clips/standing-texting.json",
   ];
   const kick = () => {
     urls.forEach((u) => {
-      fetch(u).catch(() => {});
+      fetch(u, { cache: "force-cache" }).catch(() => {});
     });
   };
   const win = window as Window & { requestIdleCallback?: (cb: () => void) => number };
   if (win.requestIdleCallback) win.requestIdleCallback(kick);
-  else window.setTimeout(kick, 250);
+  else window.setTimeout(kick, 120);
 }
 
 class CanvasErrorBoundary extends Component<
