@@ -11,38 +11,30 @@ interface Vec3 {
   z: number;
 }
 
-const SKILL_BEACONS = [
-  { label: "AI PROMPT", zBase: 140, angle: 0.2, radius: 340, colorKey: "violet" as const },
-  { label: "BRAND ID", zBase: 320, angle: 1.45, radius: 360, colorKey: "amber" as const },
-  { label: "TEMOSOUND", zBase: 510, angle: 2.75, radius: 330, colorKey: "cyan" as const },
-  { label: "MOTION REELS", zBase: 700, angle: 4.05, radius: 370, colorKey: "violet" as const },
-  { label: "UI/UX SYSTEMS", zBase: 890, angle: 5.2, radius: 345, colorKey: "cyan" as const },
-  { label: "CREATIVE 3D", zBase: 1080, angle: 0.85, radius: 355, colorKey: "amber" as const },
+const CHAPTER_MARKERS = [
+  { label: "01 · AI PROMPT", colorKey: "violet" as const },
+  { label: "02 · TEMOSOUND", colorKey: "cyan" as const },
+  { label: "03 · BRAND KITS", colorKey: "amber" as const },
+  { label: "04 · MOTION", colorKey: "violet" as const },
+  { label: "05 · UI / UX", colorKey: "cyan" as const },
+  { label: "06 · 3D ARENA", colorKey: "amber" as const },
 ];
 
-// Unit octahedron geometry for crisp 3D wireframe skill crystals
-const OCTA_VERTS: Vec3[] = [
-  { x: 0, y: 1, z: 0 },
-  { x: 1, y: 0, z: 0 },
-  { x: 0, y: 0, z: 1 },
-  { x: -1, y: 0, z: 0 },
-  { x: 0, y: 0, z: -1 },
-  { x: 0, y: -1, z: 0 },
+const BOX_VERTS: Vec3[] = [
+  { x: -1, y: -1, z: -1 },
+  { x: 1, y: -1, z: -1 },
+  { x: 1, y: 1, z: -1 },
+  { x: -1, y: 1, z: -1 },
+  { x: -1, y: -1, z: 1 },
+  { x: 1, y: -1, z: 1 },
+  { x: 1, y: 1, z: 1 },
+  { x: -1, y: 1, z: 1 },
 ];
 
-const OCTA_EDGES: [number, number][] = [
-  [0, 1],
-  [0, 2],
-  [0, 3],
-  [0, 4],
-  [5, 1],
-  [5, 2],
-  [5, 3],
-  [5, 4],
-  [1, 2],
-  [2, 3],
-  [3, 4],
-  [4, 1],
+const BOX_EDGES: [number, number][] = [
+  [0, 1], [1, 2], [2, 3], [3, 0],
+  [4, 5], [5, 6], [6, 7], [7, 4],
+  [0, 4], [1, 5], [2, 6], [3, 7],
 ];
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -51,9 +43,11 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
- * Scroll-driven 3D storytelling mesh backdrop rendered behind <main>.
- * Starts invisibly veiled at the top Hero section (leaving Hero 100% untouched)
- * and glides into view as the visitor scrolls down through Kamlesh's skills & work.
+ * Pure Scroll-Driven 3D Storytelling Tunnel & Perspective Floor.
+ * - Starts smoothly from below the top Hero computer-desk model's base/feet.
+ * - ZERO automatic video-like playback: 100% of Z travel, ring rotation,
+ *   perspective surge, and wireframe tilt react directly to user scroll/touch.
+ * - Scrolling down flies forward into the 3D creative world; scrolling up rewinds it.
  */
 export function ScrollStoryMeshBackdrop({ theme }: ScrollStoryMeshBackdropProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -70,8 +64,6 @@ export function ScrollStoryMeshBackdrop({ theme }: ScrollStoryMeshBackdropProps)
     const prefersReduced =
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
 
-    const cols = perf.tier === "lite" ? 13 : perf.tier === "balanced" ? 16 : 20;
-    const rows = perf.tier === "lite" ? 9 : perf.tier === "balanced" ? 11 : 13;
     const renderDpr =
       perf.tier === "lite" ? 1 : Math.min(perf.nativeDpr, perf.tier === "ultra" ? 1.75 : 1.5);
 
@@ -87,70 +79,63 @@ export function ScrollStoryMeshBackdrop({ theme }: ScrollStoryMeshBackdropProps)
     };
     handleResize();
 
-    let smoothScrollY = window.scrollY;
     let targetScrollY = window.scrollY;
+    let smoothScrollY = window.scrollY;
     let scrollVelocity = 0;
     let pointerX = 0;
     let pointerY = 0;
     let smoothPtrX = 0;
     let smoothPtrY = 0;
+    let rafId = 0;
+    let isLooping = false;
 
-    const onScroll = () => {
-      targetScrollY = window.scrollY;
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      if (width <= 0 || height <= 0) return;
-      pointerX = (e.clientX / width - 0.5) * 2;
-      pointerY = (e.clientY / height - 0.5) * 2;
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("resize", handleResize);
-
-    const project = (
+    const project3D = (
       wx: number,
       wy: number,
       wz: number,
       yaw: number,
       pitch: number,
-      focal: number
+      roll: number,
+      focal: number,
+      vanishY: number
     ) => {
       // Yaw around Y
       const cy = Math.cos(yaw);
       const sy = Math.sin(yaw);
-      const rx = wx * cy - wz * sy;
-      const rz1 = wx * sy + wz * cy;
+      const x1 = wx * cy - wz * sy;
+      const z1 = wx * sy + wz * cy;
 
       // Pitch around X
       const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
-      const ry = wy * cp - rz1 * sp;
-      const rz = wy * sp + rz1 * cp;
+      const y2 = wy * cp - z1 * sp;
+      const z2 = wy * sp + z1 * cp;
 
-      const depth = rz + focal;
-      if (depth <= 40) return null;
+      // Roll around Z (dynamic scroll bank)
+      const cr = Math.cos(roll);
+      const sr = Math.sin(roll);
+      const x3 = x1 * cr - y2 * sr;
+      const y3 = x1 * sr + y2 * cr;
+
+      const depth = z2 + focal * 0.45;
+      if (depth <= 35) return null;
       const scale = focal / depth;
       return {
-        x: width * 0.5 + rx * scale,
-        y: height * 0.52 + ry * scale,
+        x: width * 0.5 + x3 * scale,
+        y: height * vanishY + y3 * scale,
         scale,
         depth,
       };
     };
 
-    let rafId = 0;
-    const startTs = performance.now();
-
-    const renderFrame = (now: number) => {
-      const t = (now - startTs) * 0.001;
+    const drawScene = () => {
       const prevSmooth = smoothScrollY;
-      smoothScrollY += (targetScrollY - smoothScrollY) * (prefersReduced ? 1 : 0.12);
-      const instVel = smoothScrollY - prevSmooth;
-      scrollVelocity = scrollVelocity * 0.86 + instVel * 0.14;
+      smoothScrollY += (targetScrollY - smoothScrollY) * (prefersReduced ? 1 : 0.16);
+      const deltaScroll = smoothScrollY - prevSmooth;
+      scrollVelocity = scrollVelocity * 0.8 + deltaScroll * 0.2;
 
-      smoothPtrX += (pointerX - smoothPtrX) * 0.07;
-      smoothPtrY += (pointerY - smoothPtrY) * 0.07;
+      smoothPtrX += (pointerX - smoothPtrX) * 0.1;
+      smoothPtrY += (pointerY - smoothPtrY) * 0.1;
 
       const maxScroll = Math.max(
         document.documentElement.scrollHeight - height,
@@ -158,98 +143,71 @@ export function ScrollStoryMeshBackdrop({ theme }: ScrollStoryMeshBackdropProps)
       );
       const progress = Math.max(0, Math.min(1, smoothScrollY / maxScroll));
 
-      // Keep top Hero completely clean & untouched; reveal 3D scroll mesh smoothly below Hero
+      // Anchor origin beneath Hero computer-desk model's base/feet
       const heroEl = document.getElementById("hero");
-      const heroThreshold = heroEl
-        ? Math.max(220, heroEl.offsetHeight * 0.58)
-        : Math.max(260, height * 0.55);
-      const revealAlpha = smoothstep(
-        heroThreshold * 0.82,
-        heroThreshold * 1.42,
-        smoothScrollY
-      );
+      const heroH = heroEl ? heroEl.offsetHeight : height;
+      // Visible slightly from bottom edge of Hero model feet, full clarity as user scrolls down
+      const revealAlpha = smoothstep(heroH * 0.08, heroH * 0.68, smoothScrollY);
 
       ctx.clearRect(0, 0, width, height);
 
       if (revealAlpha > 0.005) {
         const isDark = themeRef.current === "dark";
-        const focal = Math.max(540, Math.min(width, height) * 0.92);
-        const gridW = Math.min(1380, Math.max(820, width * 1.15));
-        const gridD = 1280;
+        const speedNorm = Math.min(1, Math.abs(scrollVelocity) / 28);
+        const focal = Math.max(460, Math.min(width, height) * 0.85) * (1 + speedNorm * 0.12);
 
-        // Scroll drives camera yaw, gentle 3D banking pitch & continuous depth fly-through
-        const velBoost = Math.max(-0.22, Math.min(0.22, scrollVelocity * 0.0045));
-        const camYaw =
-          Math.sin(progress * Math.PI * 2.1) * 0.24 + smoothPtrX * 0.14;
+        // Vanishing point starts lower (under Hero model's feet) and rises into full 3D tunnel on scroll
+        const vanishY = 0.78 - smoothstep(0, 0.25, progress) * 0.28;
+
+        // 100% Scroll-Driven 3D Camera Angles (NO time loop!)
+        const camYaw = Math.sin(progress * Math.PI * 3.0) * 0.28 + smoothPtrX * 0.16;
         const camPitch =
-          0.34 +
-          Math.cos(progress * Math.PI * 1.6) * 0.09 +
-          smoothPtrY * 0.08 +
-          velBoost;
+          0.16 + Math.cos(progress * Math.PI * 2.2) * 0.1 + smoothPtrY * 0.09;
+        const camRoll = Math.max(-0.2, Math.min(0.2, scrollVelocity * 0.0032));
 
-        // Storytelling phase blends across scroll progress:
-        // Phase A (0..0.4): Neural AI wave -> Phase B (0.35..0.75): TemoSound radial ripples -> Phase C (0.7..1): Architectural facets
-        const phaseSound = smoothstep(0.18, 0.52, progress) * (1 - smoothstep(0.66, 0.92, progress));
-        const phaseArch = smoothstep(0.56, 0.92, progress);
-        const flyOffset = progress * 1650 + (prefersReduced ? 0 : t * 22);
+        // Pure scroll distance drives Z travel (scroll down = fly forward, scroll up = fly backward)
+        const scrollTravel = smoothScrollY * 1.45;
 
-        const baseOpacity = isDark ? 0.38 : 0.3;
+        const cViolet = isDark ? "196, 129, 255" : "109, 40, 217";
+        const cCyan = isDark ? "56, 189, 248" : "2, 132, 199";
+        const cAmber = isDark ? "245, 158, 11" : "180, 83, 9";
+
         ctx.save();
-        ctx.globalAlpha = revealAlpha * baseOpacity;
+        ctx.globalAlpha = revealAlpha * (isDark ? 0.72 : 0.56);
 
-        const meshColor = isDark ? "196, 129, 255" : "109, 40, 217";
-        const accentCyan = isDark ? "56, 189, 248" : "2, 132, 199";
-        const accentAmber = isDark ? "245, 158, 11" : "180, 83, 9";
+        // =========================================================================
+        // A. 3D PERSPECTIVE FLOOR & CEILING CORRIDOR (Starts below Hero model feet!)
+        // =========================================================================
+        const tunnelDepth = 1500;
+        const ringSpacing = 125;
+        const ringCount = Math.floor(tunnelDepth / ringSpacing);
+        const halfW = Math.min(920, Math.max(440, width * 0.64));
+        const floorY = height < 680 ? 220 : 285;
+        const ceilY = -(height < 680 ? 235 : 300);
+        const wavePhase = progress * Math.PI * 8;
 
-        // 1. Compute 3D perspective storytelling terrain mesh
-        const pts: ({ x: number; y: number; scale: number; depth: number } | null)[][] = [];
-        for (let r = 0; r < rows; r++) {
-          const rowArr: ({ x: number; y: number; scale: number; depth: number } | null)[] = [];
-          const vr = r / (rows - 1);
-          // Wrap Z smoothly with flyOffset so mesh endlessly travels past viewer on scroll
-          const rawZ = ((vr * gridD - (flyOffset % (gridD / (rows - 1)))) + gridD) % gridD;
-          const worldZ = rawZ - 140;
+        // 1) Perspective longitudinal rails rushing past viewer directly with scroll
+        const lanes = perf.tier === "lite" ? 7 : 11;
+        for (let l = 0; l < lanes; l++) {
+          const u = l / (lanes - 1);
+          const lx = (u - 0.5) * halfW * 2.2;
+          const isOuter = l === 0 || l === lanes - 1 || l === 1 || l === lanes - 2;
 
-          for (let c = 0; c < cols; c++) {
-            const vc = c / (cols - 1);
-            const worldX = (vc - 0.5) * gridW;
-
-            // Morphing Y height combines AI wave + TemoSound concentric frequency rings + Architectural UI steps
-            const neuralY =
-              Math.sin(vc * Math.PI * 3.2 + progress * 8 + t * 0.7) * 52 +
-              Math.cos((worldZ + flyOffset) * 0.0085) * 44;
-
-            const radialDist = Math.hypot(worldX, worldZ - 420);
-            const soundY = Math.sin(radialDist * 0.022 - progress * 16 - t * 1.4) * 76;
-
-            const facetY =
-              (Math.abs(((c + r) % 4) - 1.5) - 0.75) * 42 +
-              Math.sin(vc * Math.PI * 2 + progress * 5) * 28;
-
-            const waveY =
-              neuralY * (1 - phaseSound * 0.65 - phaseArch * 0.75) +
-              soundY * phaseSound +
-              facetY * phaseArch;
-
-            const worldY = 175 + waveY - Math.sin(progress * Math.PI) * 35;
-            rowArr.push(project(worldX, worldY, worldZ, camYaw, camPitch, focal));
-          }
-          pts.push(rowArr);
-        }
-
-        // Draw smooth longitudinal & transverse 3D mesh ribbons (skip wrap-around seam rows)
-        ctx.lineWidth = perf.tier === "ultra" ? 1.15 : 1;
-        for (let r = 0; r < rows; r++) {
-          const depthRatio = 1 - r / rows;
-          const alpha = Math.max(0.08, Math.min(0.85, 0.2 + depthRatio * 0.65));
+          ctx.lineWidth = isOuter ? 1.6 : 1.05;
           ctx.strokeStyle =
-            r % 3 === 0
-              ? `rgba(${accentCyan}, ${alpha})`
-              : `rgba(${meshColor}, ${alpha * 0.85})`;
+            l % 2 === 0
+              ? `rgba(${cCyan}, ${isOuter ? 0.52 : 0.28})`
+              : `rgba(${cViolet}, ${isOuter ? 0.52 : 0.28})`;
+
           ctx.beginPath();
           let started = false;
-          for (let c = 0; c < cols; c++) {
-            const p = pts[r][c];
+          const steps = perf.tier === "lite" ? 10 : 14;
+          for (let s = 0; s <= steps; s++) {
+            const sz = (s / steps) * tunnelDepth - 80;
+            const sy =
+              floorY +
+              Math.sin((sz + scrollTravel) * 0.0065 + u * Math.PI * 2 + wavePhase * 0.35) * 42;
+            const p = project3D(lx, sy, sz, camYaw, camPitch, camRoll, focal, vanishY);
             if (!p) {
               started = false;
               continue;
@@ -262,107 +220,240 @@ export function ScrollStoryMeshBackdrop({ theme }: ScrollStoryMeshBackdropProps)
             }
           }
           ctx.stroke();
+
+          // Subtle mirrored upper ceiling rails along outer edges for true 3D room depth
+          if (isOuter) {
+            ctx.beginPath();
+            started = false;
+            for (let s = 0; s <= steps; s++) {
+              const sz = (s / steps) * tunnelDepth - 80;
+              const sy =
+                ceilY - Math.cos((sz + scrollTravel) * 0.0055 + u * Math.PI) * 32;
+              const p = project3D(lx, sy, sz, camYaw, camPitch, camRoll, focal, vanishY);
+              if (!p) {
+                started = false;
+                continue;
+              }
+              if (!started) {
+                ctx.moveTo(p.x, p.y);
+                started = true;
+              } else {
+                ctx.lineTo(p.x, p.y);
+              }
+            }
+            ctx.stroke();
+          }
         }
 
-        for (let c = 0; c < cols; c++) {
+        // 2) Cross-section 3D Portal Rings & Floor Ribs rushing forward with scrollTravel!
+        for (let r = 0; r < ringCount; r++) {
+          const zWrapped =
+            (((r * ringSpacing - (scrollTravel % tunnelDepth)) + tunnelDepth) % tunnelDepth) -
+            80;
+          const depthRatio = 1 - Math.max(0, Math.min(1, (zWrapped + 80) / tunnelDepth));
+          if (depthRatio <= 0.04) continue;
+
+          // Floor rib connecting across width
+          ctx.lineWidth = 1 + depthRatio * 1.1;
           ctx.strokeStyle =
-            c % 4 === 0
-              ? `rgba(${accentAmber}, 0.42)`
-              : `rgba(${meshColor}, 0.34)`;
+            r % 3 === 0
+              ? `rgba(${cAmber}, ${0.2 + depthRatio * 0.45})`
+              : `rgba(${cViolet}, ${0.18 + depthRatio * 0.42})`;
           ctx.beginPath();
-          for (let r = 0; r < rows - 1; r++) {
-            const p1 = pts[r][c];
-            const p2 = pts[r + 1][c];
-            if (!p1 || !p2) continue;
-            // Avoid connecting across the Z wrap-around seam
-            if (Math.abs(p1.depth - p2.depth) > gridD * 0.45) continue;
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
+          let ribStarted = false;
+          const ribSegs = perf.tier === "lite" ? 8 : 12;
+          for (let k = 0; k <= ribSegs; k++) {
+            const u = k / ribSegs;
+            const rx = (u - 0.5) * halfW * 2.2;
+            const ry =
+              floorY +
+              Math.sin((zWrapped + scrollTravel) * 0.0065 + u * Math.PI * 2 + wavePhase * 0.35) *
+                42;
+            const p = project3D(rx, ry, zWrapped, camYaw, camPitch, camRoll, focal, vanishY);
+            if (!p) {
+              ribStarted = false;
+              continue;
+            }
+            if (!ribStarted) {
+              ctx.moveTo(p.x, p.y);
+              ribStarted = true;
+            } else {
+              ctx.lineTo(p.x, p.y);
+            }
           }
           ctx.stroke();
+
+          // Large Rotating Polygonal 3D Portal Frames every 2nd ring (spins with scroll!)
+          if (r % 2 === 0) {
+            const sides = 8;
+            const polyRadius = halfW * 0.88;
+            const twistAngle = progress * Math.PI * 6 + r * 0.42;
+
+            ctx.lineWidth = 1.2 + depthRatio * 1.4;
+            ctx.strokeStyle =
+              r % 4 === 0
+                ? `rgba(${cCyan}, ${0.18 + depthRatio * 0.55})`
+                : `rgba(${cViolet}, ${0.15 + depthRatio * 0.48})`;
+
+            ctx.beginPath();
+            let polyStarted = false;
+            let firstPt: { x: number; y: number } | null = null;
+            for (let s = 0; s < sides; s++) {
+              const a = (s / sides) * Math.PI * 2 + twistAngle;
+              const px = Math.cos(a) * polyRadius;
+              const py = Math.sin(a) * (polyRadius * 0.62);
+              const pt = project3D(px, py, zWrapped, camYaw, camPitch, camRoll, focal, vanishY);
+              if (!pt) continue;
+              if (!polyStarted) {
+                ctx.moveTo(pt.x, pt.y);
+                firstPt = pt;
+                polyStarted = true;
+              } else {
+                ctx.lineTo(pt.x, pt.y);
+              }
+            }
+            if (polyStarted && firstPt) {
+              ctx.lineTo(firstPt.x, firstPt.y);
+            }
+            ctx.stroke();
+          }
         }
 
-        // 2. Orbiting 3D Skill Crystal Beacons along the scroll corridor
-        const loopLen = 1140;
-        const crystalSpin = progress * Math.PI * 5 + (prefersReduced ? 0 : t * 0.55);
+        // =========================================================================
+        // B. SCROLL-LOCKED 3D SKILL MONOLITH CUBES ON LEFT/RIGHT CORRIDOR EDGES
+        // =========================================================================
+        const loopSpan = 1320;
+        const cubeStep = loopSpan / CHAPTER_MARKERS.length;
+        const activeCount =
+          perf.tier === "lite" ? 4 : CHAPTER_MARKERS.length;
 
-        const activeBeacons =
-          perf.tier === "lite" ? SKILL_BEACONS.filter((_, idx) => idx % 2 === 0) : SKILL_BEACONS;
+        for (let i = 0; i < activeCount; i++) {
+          const marker = CHAPTER_MARKERS[i];
+          const zCube =
+            (((i * cubeStep - (scrollTravel * 0.85 % loopSpan)) + loopSpan) % loopSpan) - 60;
+          const depthRatio = 1 - Math.max(0, Math.min(1, (zCube + 60) / loopSpan));
+          if (depthRatio < 0.08) continue;
 
-        for (let bIdx = 0; bIdx < activeBeacons.length; bIdx++) {
-          const b = activeBeacons[bIdx];
-          const zCycle =
-            (((b.zBase - flyOffset * 0.65) % loopLen) + loopLen) % loopLen - 60;
-          const orbAngle = b.angle + progress * Math.PI * 2.4 + t * 0.14;
-          const sideSign = bIdx % 2 === 0 ? 1 : -1;
-          const bx = Math.cos(orbAngle) * b.radius * sideSign + sideSign * (width > 900 ? 180 : 60);
-          const by = -90 + Math.sin(orbAngle * 1.4 + bIdx) * 145;
+          const side = i % 2 === 0 ? -1 : 1;
+          const edgeSpread = width < 640 ? width * 0.44 : Math.min(590, width * 0.41);
+          const cx = side * edgeSpread + Math.sin(progress * Math.PI * 4 + i) * 45;
+          const cy = Math.cos(progress * Math.PI * 3.5 + i * 1.3) * 145;
 
-          const centerProj = project(bx, by, zCycle, camYaw, camPitch, focal);
-          if (!centerProj) continue;
+          const size = (width < 640 ? 28 : 44) * (0.9 + speedNorm * 0.22);
+          const spinY = progress * Math.PI * 8 + i * 0.9;
+          const spinX = progress * Math.PI * 4 + i * 0.5;
+          const cy1 = Math.cos(spinY);
+          const sy1 = Math.sin(spinY);
+          const cx1 = Math.cos(spinX);
+          const sx1 = Math.sin(spinX);
 
-          const size = (width < 640 ? 28 : 38) * (0.95 + Math.sin(t + bIdx) * 0.08);
-          const spinA = crystalSpin + bIdx * 0.8;
-          const ca = Math.cos(spinA);
-          const sa = Math.sin(spinA);
-
-          const projectedVerts = OCTA_VERTS.map((v) => {
-            const vx = (v.x * ca - v.z * sa) * size;
-            const vz = (v.x * sa + v.z * ca) * size;
-            const vy = v.y * size * 1.25;
-            return project(bx + vx, by + vy, zCycle + vz, camYaw, camPitch, focal);
+          const projected = BOX_VERTS.map((v) => {
+            // Local cube 3D rotation locked directly to scroll progress
+            const vx = v.x * size;
+            const vy0 = v.y * size;
+            const vz0 = v.z * size;
+            const rx = vx * cy1 - vz0 * sy1;
+            const rz = vx * sy1 + vz0 * cy1;
+            const ry = vy0 * cx1 - rz * sx1;
+            const rz2 = vy0 * sx1 + rz * cx1;
+            return project3D(
+              cx + rx,
+              cy + ry,
+              zCube + rz2,
+              camYaw,
+              camPitch,
+              camRoll,
+              focal,
+              vanishY
+            );
           });
 
           const rgb =
-            b.colorKey === "amber"
-              ? accentAmber
-              : b.colorKey === "cyan"
-              ? accentCyan
-              : meshColor;
-          const nodeAlpha = Math.max(0.18, Math.min(0.95, 1.15 - zCycle / loopLen));
-
-          ctx.strokeStyle = `rgba(${rgb}, ${nodeAlpha})`;
-          ctx.lineWidth = 1.25;
+            marker.colorKey === "amber"
+              ? cAmber
+              : marker.colorKey === "cyan"
+              ? cCyan
+              : cViolet;
+          ctx.lineWidth = 1.4 + depthRatio * 1.1;
+          ctx.strokeStyle = `rgba(${rgb}, ${0.28 + depthRatio * 0.65})`;
           ctx.beginPath();
-          for (const [i0, i1] of OCTA_EDGES) {
-            const p0 = projectedVerts[i0];
-            const p1 = projectedVerts[i1];
+          for (const [e0, e1] of BOX_EDGES) {
+            const p0 = projected[e0];
+            const p1 = projected[e1];
             if (!p0 || !p1) continue;
             ctx.moveTo(p0.x, p0.y);
             ctx.lineTo(p1.x, p1.y);
           }
           ctx.stroke();
 
-          // Connect skill crystal softly down to the horizon axis
-          ctx.fillStyle = `rgba(${rgb}, ${nodeAlpha * 0.9})`;
-          ctx.beginPath();
-          ctx.arc(centerProj.x, centerProj.y, Math.max(1.8, 3.2 * centerProj.scale), 0, Math.PI * 2);
-          ctx.fill();
-
-          if (width >= 640 && centerProj.scale > 0.58) {
-            ctx.font = `600 ${Math.round(Math.max(9, 12 * centerProj.scale))}px "Space Grotesk", sans-serif`;
-            ctx.fillStyle = `rgba(${rgb}, ${nodeAlpha * 0.85})`;
-            ctx.fillText(b.label, centerProj.x + 14 * centerProj.scale, centerProj.y + 4);
+          // Label floating beside nearest 3D skill monoliths
+          const center = project3D(cx, cy, zCube, camYaw, camPitch, camRoll, focal, vanishY);
+          if (center && width >= 640 && depthRatio > 0.35) {
+            ctx.font = `700 ${Math.round(Math.max(10, 12.5 * center.scale))}px "Space Grotesk", sans-serif`;
+            ctx.fillStyle = `rgba(${rgb}, ${Math.min(0.85, depthRatio * 0.9)})`;
+            ctx.textAlign = side < 0 ? "left" : "right";
+            ctx.fillText(marker.label, center.x + side * 20, center.y - 6);
           }
         }
 
         ctx.restore();
       }
 
-      if (!prefersReduced) {
-        rafId = window.requestAnimationFrame(renderFrame);
+      // Stop animation loop once scroll momentum & pointer settle completely (zero idle video drift!)
+      const isSettled =
+        Math.abs(targetScrollY - smoothScrollY) < 0.25 &&
+        Math.abs(scrollVelocity) < 0.08 &&
+        Math.abs(pointerX - smoothPtrX) < 0.003 &&
+        Math.abs(pointerY - smoothPtrY) < 0.003;
+
+      if (!prefersReduced && !isSettled) {
+        rafId = window.requestAnimationFrame(drawScene);
+      } else {
+        isLooping = false;
       }
     };
 
-    rafId = window.requestAnimationFrame(renderFrame);
+    const wakeLoop = () => {
+      if (prefersReduced) {
+        drawScene();
+        return;
+      }
+      if (!isLooping) {
+        isLooping = true;
+        rafId = window.requestAnimationFrame(drawScene);
+      }
+    };
+
+    const onScroll = () => {
+      targetScrollY = window.scrollY;
+      wakeLoop();
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (width <= 0 || height <= 0) return;
+      pointerX = (e.clientX / width - 0.5) * 2;
+      pointerY = (e.clientY / height - 0.5) * 2;
+      wakeLoop();
+    };
+
+    const onResize = () => {
+      handleResize();
+      wakeLoop();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("resize", onResize);
+
+    // Initial render
+    drawScene();
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [theme]);
 
   return (
     <canvas
