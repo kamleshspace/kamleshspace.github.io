@@ -5,6 +5,7 @@ import { Droplets, RotateCcw, Sparkles as SparkleIcon, Waves } from "lucide-reac
 import * as THREE from "three";
 import { TECH_STACK_TOOLS } from "../data/portfolioData";
 import { getDevicePerfProfile } from "../utils/deviceTier";
+import { SafeWebGLBoundary } from "./SafeWebGLBoundary";
 
 export type JetZone = "left" | "center" | "right" | "all";
 
@@ -431,30 +432,47 @@ export function TechStack3D() {
           aria-hidden="true"
         />
 
-        <Canvas
-          frameloop={inView ? "always" : "never"}
-          dpr={perf.dpr}
-          camera={{ position: [0, 0, 7.6], fov: 42 }}
-          gl={{
-            antialias: perf.tier !== "lite",
-            alpha: true,
-            toneMapping: THREE.ACESFilmicToneMapping,
-          }}
-          className="h-full w-full cursor-pointer touch-pan-y"
+        <SafeWebGLBoundary
+          fallback={
+            <div className="relative z-10 flex h-full w-full flex-wrap items-center justify-center gap-3 p-6">
+              {TECH_STACK_TOOLS.map((tool) => (
+                <button
+                  key={tool.name}
+                  type="button"
+                  onClick={() => setActiveSkill(tool)}
+                  className="surface-pill rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition hover:border-cyan-400/60"
+                >
+                  {tool.name}
+                </button>
+              ))}
+            </div>
+          }
         >
-          <Environment resolution={perf.envRes}>
-            <Lightformer form="rect" intensity={2.3} color="#ffffff" scale={[8, 5, 1]} position={[0, 5, 5]} />
-            <Lightformer form="rect" intensity={1.9} color="#38bdf8" scale={[6, 4, 1]} position={[-5, 0, 4]} />
-            <Lightformer form="rect" intensity={1.8} color="#c481ff" scale={[6, 4, 1]} position={[5, 0, 4]} />
-          </Environment>
-          <ambientLight intensity={0.95} />
-          <directionalLight position={[4, 6, 5]} intensity={1.6} />
-          <pointLight position={[-4, -2, 3]} intensity={1.6} color="#c481ff" />
-          <pointLight position={[4, 2, 3]} intensity={1.6} color="#38bdf8" />
-          <Sparkles count={24} scale={[7, 4, 2]} size={1.6} speed={0.5} opacity={0.38} color="#a5f3fc" />
+          <Canvas
+            frameloop={inView ? "always" : "never"}
+            dpr={perf.dpr}
+            camera={{ position: [0, 0, 7.6], fov: 42 }}
+            gl={{
+              antialias: perf.tier !== "lite",
+              alpha: true,
+              toneMapping: THREE.ACESFilmicToneMapping,
+            }}
+            className="h-full w-full cursor-pointer touch-pan-y"
+          >
+            <Environment resolution={perf.envRes}>
+              <Lightformer form="rect" intensity={2.3} color="#ffffff" scale={[8, 5, 1]} position={[0, 5, 5]} />
+              <Lightformer form="rect" intensity={1.9} color="#38bdf8" scale={[6, 4, 1]} position={[-5, 0, 4]} />
+              <Lightformer form="rect" intensity={1.8} color="#c481ff" scale={[6, 4, 1]} position={[5, 0, 4]} />
+            </Environment>
+            <ambientLight intensity={0.95} />
+            <directionalLight position={[4, 6, 5]} intensity={1.6} />
+            <pointLight position={[-4, -2, 3]} intensity={1.6} color="#c481ff" />
+            <pointLight position={[4, 2, 3]} intensity={1.6} color="#38bdf8" />
+            <Sparkles count={24} scale={[7, 4, 2]} size={1.6} speed={0.5} opacity={0.38} color="#a5f3fc" />
 
-          <WaterTankCluster jetPulse={jetPulse} onSelectSkill={setActiveSkill} />
-        </Canvas>
+            <WaterTankCluster jetPulse={jetPulse} onSelectSkill={setActiveSkill} />
+          </Canvas>
+        </SafeWebGLBoundary>
 
         {/* Arcade Water-Jet Control Deck */}
         <div className="absolute inset-x-0 bottom-3 z-20 flex flex-wrap items-center justify-center gap-2 px-3">

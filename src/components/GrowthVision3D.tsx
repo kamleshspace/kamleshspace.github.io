@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { OWNER } from "../data/portfolioData";
 import { Tilt3DCard } from "./Tilt3DCard";
 import { getDevicePerfProfile } from "../utils/deviceTier";
+import { SafeWebGLBoundary } from "./SafeWebGLBoundary";
 
 type CoinViewMode = "auto" | "logo" | "portrait";
 
@@ -295,36 +296,49 @@ export function GrowthVision3D() {
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(245,158,11,0.16),rgba(124,58,237,0.12)_55%,transparent_80%)]"
               aria-hidden="true"
             />
-            <Canvas
-              frameloop={inView ? "always" : "never"}
-              dpr={perf.dpr}
-              camera={{ position: [0, 0, 5.4], fov: 40 }}
-              gl={{
-                antialias: perf.tier !== "lite",
-                alpha: true,
-                toneMapping: THREE.ACESFilmicToneMapping,
-              }}
-              style={{ touchAction: "pan-y" }}
-              className="h-full w-full"
+            <SafeWebGLBoundary
+              fallback={
+                <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-6 text-center">
+                  <img
+                    src="./assets/kamlesh-portrait-seated.jpg"
+                    alt={OWNER.name}
+                    className="h-44 w-44 rounded-full object-cover border-2 border-amber-400/60 shadow-[0_0_28px_rgba(245,158,11,0.3)]"
+                  />
+                  <img src="./assets/ks-logo.png" alt="KS Logo" className="h-10 w-auto object-contain opacity-90" />
+                </div>
+              }
             >
-              <Environment resolution={perf.envRes}>
-                <Lightformer form="rect" intensity={2.4} color="#ffffff" scale={[7, 5, 1]} position={[0, 5, 4]} />
-                <Lightformer form="rect" intensity={1.8} color="#f59e0b" scale={[5, 4, 1]} position={[-4, 1, 3]} />
-                <Lightformer form="rect" intensity={1.6} color="#c481ff" scale={[5, 4, 1]} position={[4, -1, 3]} />
-              </Environment>
-              <ambientLight intensity={1.05} />
-              <pointLight position={[3, 3, 4]} intensity={1.9} color="#f59e0b" />
-              <pointLight position={[-3, -2, 3]} intensity={1.5} color="#38bdf8" />
-              <Sparkles
-                count={Math.max(5, Math.round(22 * perf.sparkleFactor))}
-                scale={[4.5, 4.5, 3]}
-                size={1.8}
-                speed={0.45}
-                color="#fbbf24"
-              />
-              <DualFaceKSMedallion spinBoost={spinBoost} viewMode={viewMode} />
-              {!perf.isTouch && <OrbitControls enableZoom={false} enablePan={false} />}
-            </Canvas>
+              <Canvas
+                frameloop={inView ? "always" : "never"}
+                dpr={perf.dpr}
+                camera={{ position: [0, 0, 5.4], fov: 40 }}
+                gl={{
+                  antialias: perf.tier !== "lite",
+                  alpha: true,
+                  toneMapping: THREE.ACESFilmicToneMapping,
+                }}
+                style={{ touchAction: "pan-y" }}
+                className="h-full w-full"
+              >
+                <Environment resolution={perf.envRes}>
+                  <Lightformer form="rect" intensity={2.4} color="#ffffff" scale={[7, 5, 1]} position={[0, 5, 4]} />
+                  <Lightformer form="rect" intensity={1.8} color="#f59e0b" scale={[5, 4, 1]} position={[-4, 1, 3]} />
+                  <Lightformer form="rect" intensity={1.6} color="#c481ff" scale={[5, 4, 1]} position={[4, -1, 3]} />
+                </Environment>
+                <ambientLight intensity={1.05} />
+                <pointLight position={[3, 3, 4]} intensity={1.9} color="#f59e0b" />
+                <pointLight position={[-3, -2, 3]} intensity={1.5} color="#38bdf8" />
+                <Sparkles
+                  count={Math.max(5, Math.round(22 * perf.sparkleFactor))}
+                  scale={[4.5, 4.5, 3]}
+                  size={1.8}
+                  speed={0.45}
+                  color="#fbbf24"
+                />
+                <DualFaceKSMedallion spinBoost={spinBoost} viewMode={viewMode} />
+                {!perf.isTouch && <OrbitControls enableZoom={false} enablePan={false} />}
+              </Canvas>
+            </SafeWebGLBoundary>
 
             {/* Quick Face Switcher (Auto Spin / KS Logo / Portrait) */}
             <div

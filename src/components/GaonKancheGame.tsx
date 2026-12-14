@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { OWNER } from "../data/portfolioData";
 import { gameAudio } from "../utils/gameAudio";
 import { getDevicePerfProfile } from "../utils/deviceTier";
+import { SafeWebGLBoundary } from "./SafeWebGLBoundary";
 
 interface KancheSkill {
   id: string;
@@ -997,54 +998,64 @@ export function GaonKancheGame() {
 
         {/* 3D Village Courtyard & Houses Canvas */}
         <div ref={stageRef} className="relative h-[360px] sm:h-[420px] w-full">
-          <Canvas
-            shadows={perf.enableShadows}
-            frameloop={inView ? "always" : "never"}
-            dpr={perf.dpr}
-            camera={{ position: [0, 3.2, 5.55], fov: 46 }}
-            gl={{
-              antialias: perf.tier !== "lite",
-              toneMapping: THREE.ACESFilmicToneMapping,
-            }}
-            className="h-full w-full cursor-crosshair touch-none"
+          <SafeWebGLBoundary
+            fallback={
+              <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-amber-100">
+                <p className="text-sm font-semibold">
+                  Tap any skill pill above to play the Gaon Ki Mitti Kanche challenge on this device!
+                </p>
+              </div>
+            }
           >
-            <color attach="background" args={["#7c2d12"]} />
-            <fog attach="fog" args={["#9a3412", 10, 22]} />
-            <Environment resolution={perf.envRes}>
-              <Lightformer form="rect" intensity={2.4} color="#fffbeb" scale={[8, 6, 1]} position={[0, 6, 2]} />
-              <Lightformer form="rect" intensity={1.5} color="#fde68a" scale={[5, 4, 1]} position={[-4, 3, 2]} />
-            </Environment>
-            <ambientLight intensity={0.9} color="#fff7ed" />
-            <directionalLight
-              position={[3.5, 6.5, 3]}
-              intensity={2.2}
-              color="#fef3c7"
-              castShadow={perf.enableShadows}
-            />
-            <Sparkles
-              count={Math.max(5, Math.round(22 * perf.sparkleFactor))}
-              scale={[7, 2.5, 6]}
-              size={1.7}
-              speed={0.25}
-              opacity={0.38}
-              color="#fde68a"
-            />
-            <ContactShadows frames={1} position={[0, 0.01, -0.3]} opacity={0.45} scale={9} blur={1.8} />
-
-            <KancheArena3D
-              answeredMap={answeredMap}
-              activeQuestionId={activeSkill?.id ?? (answerFeedback ? "feedback" : null)}
-              isTouchMode={perf.isTouch}
-              onHitMarble={(sk) => {
-                setShowHintInModal(false);
-                setActiveSkill(sk);
+            <Canvas
+              shadows={perf.enableShadows}
+              frameloop={inView ? "always" : "never"}
+              dpr={perf.dpr}
+              camera={{ position: [0, 3.2, 5.55], fov: 46 }}
+              gl={{
+                antialias: perf.tier !== "lite",
+                toneMapping: THREE.ACESFilmicToneMapping,
               }}
-              onMissShot={() =>
-                setStatusNote("Missed! KS Striker ko dobara drag karke Kanche par maaro!")
-              }
-              roundResetKey={roundResetKey}
-            />
-          </Canvas>
+              className="h-full w-full cursor-crosshair touch-none"
+            >
+              <color attach="background" args={["#7c2d12"]} />
+              <fog attach="fog" args={["#9a3412", 10, 22]} />
+              <Environment resolution={perf.envRes}>
+                <Lightformer form="rect" intensity={2.4} color="#fffbeb" scale={[8, 6, 1]} position={[0, 6, 2]} />
+                <Lightformer form="rect" intensity={1.5} color="#fde68a" scale={[5, 4, 1]} position={[-4, 3, 2]} />
+              </Environment>
+              <ambientLight intensity={0.9} color="#fff7ed" />
+              <directionalLight
+                position={[3.5, 6.5, 3]}
+                intensity={2.2}
+                color="#fef3c7"
+                castShadow={perf.enableShadows}
+              />
+              <Sparkles
+                count={Math.max(5, Math.round(22 * perf.sparkleFactor))}
+                scale={[7, 2.5, 6]}
+                size={1.7}
+                speed={0.25}
+                opacity={0.38}
+                color="#fde68a"
+              />
+              <ContactShadows frames={1} position={[0, 0.01, -0.3]} opacity={0.45} scale={9} blur={1.8} />
+
+              <KancheArena3D
+                answeredMap={answeredMap}
+                activeQuestionId={activeSkill?.id ?? (answerFeedback ? "feedback" : null)}
+                isTouchMode={perf.isTouch}
+                onHitMarble={(sk) => {
+                  setShowHintInModal(false);
+                  setActiveSkill(sk);
+                }}
+                onMissShot={() =>
+                  setStatusNote("Missed! KS Striker ko dobara drag karke Kanche par maaro!")
+                }
+                roundResetKey={roundResetKey}
+              />
+            </Canvas>
+          </SafeWebGLBoundary>
 
           {/* 2-Choice Practical Skill Check Pop-Up */}
           {activeSkill && (

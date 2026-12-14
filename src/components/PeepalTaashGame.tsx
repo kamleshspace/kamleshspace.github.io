@@ -18,6 +18,7 @@ import * as THREE from "three";
 import { OWNER } from "../data/portfolioData";
 import { gameAudio } from "../utils/gameAudio";
 import { getDevicePerfProfile } from "../utils/deviceTier";
+import { SafeWebGLBoundary } from "./SafeWebGLBoundary";
 
 interface SkillPairMeta {
   pairId: string;
@@ -521,13 +522,15 @@ export function PeepalTaashGame() {
       >
         {/* Live 3D Daytime Sky, Sun Reflection, Peepal Gatta & Village Backdrop */}
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <Canvas
-            frameloop={inView ? "always" : "never"}
-            dpr={perf.dpr}
-            camera={{ position: [0, 0.6, 4.4], fov: 48 }}
-          >
-            <PeepalVillageBackdrop3D />
-          </Canvas>
+          <SafeWebGLBoundary fallback={null}>
+            <Canvas
+              frameloop={inView ? "always" : "never"}
+              dpr={perf.dpr}
+              camera={{ position: [0, 0.6, 4.4], fov: 48 }}
+            >
+              <PeepalVillageBackdrop3D />
+            </Canvas>
+          </SafeWebGLBoundary>
           <div className="absolute inset-0 bg-gradient-to-b from-sky-200/10 via-transparent to-amber-950/35" />
         </div>
 

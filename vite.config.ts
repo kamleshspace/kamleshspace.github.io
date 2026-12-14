@@ -9,6 +9,7 @@ export default defineConfig({
     port: 5173,
   },
   build: {
+    target: ["es2020", "safari14", "chrome87", "firefox88"],
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
