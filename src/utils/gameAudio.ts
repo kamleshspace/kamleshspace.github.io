@@ -105,6 +105,24 @@ class GameSoundEngine {
   hologramShutdown() {
     this.playTone(520, 0.24, "sine", 0.07, 130, 0);
   }
+
+  /** Dramatic overhead portal + metallic gold Throne materialization sound */
+  throneSummonSound() {
+    const ctx = this.getCtx();
+    if (!ctx) return;
+    // Deep portal surge + golden metallic lock
+    this.playTone(68, 0.65, "sawtooth", 0.06, 140, 0);
+    this.playTone(220, 0.45, "triangle", 0.08, 440, 0.08);
+    this.playTone(523.25, 0.35, "sine", 0.08, undefined, 0.34);
+    this.playTone(659.25, 0.45, "sine", 0.085, undefined, 0.46);
+    this.playTone(783.99, 0.62, "triangle", 0.08, undefined, 0.58);
+  }
+
+  /** Soft shimmer sound when Throne dissolves into standing texting idle */
+  throneVanishSound() {
+    this.playTone(660, 0.38, "sine", 0.055, 210, 0);
+    this.playTone(440, 0.32, "triangle", 0.045, 160, 0.08);
+  }
 }
 
 export const gameAudio = new GameSoundEngine();

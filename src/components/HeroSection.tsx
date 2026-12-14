@@ -56,7 +56,7 @@ export function HeroSection({
             {OWNER.tagline}
           </p>
 
-          {/* Distinct Futuristic Hologram AI Avatar Trigger right above Explore Flagship Work */}
+          {/* Distinct Futuristic AI Avatar Trigger right above Explore Flagship Work */}
           <div className="pt-1">
             <button
               type="button"
@@ -70,7 +70,7 @@ export function HeroSection({
               </span>
               <span>Talk to AI Avatar</span>
               <span className="rounded-full border border-cyan-400/30 bg-cyan-400/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-200">
-                3D Holo
+                3D Avatar
               </span>
             </button>
           </div>
