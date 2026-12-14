@@ -26,6 +26,18 @@ export interface TemoSoundChapter {
   mediaSrc: string;
   posterSrc?: string;
   galleryImages?: string[];
+  slideLayout?:
+    | "cover"
+    | "what-is"
+    | "apps-features"
+    | "smart-temp"
+    | "wireless-mic"
+    | "sound-library"
+    | "use-cases"
+    | "text-announce"
+    | "earlier-ui"
+    | "ai-update"
+    | "vision-2027";
 }
 
 export interface MotionVideoProject {
@@ -158,158 +170,294 @@ export const WHAT_I_DO: WhatIDoItem[] = [
 
 export const TEMOSOUND_CHAPTERS: TemoSoundChapter[] = [
   {
-    id: "intro",
-    slideRange: "01 / 08",
-    badge: "Flagship Multi-Skill Build",
-    title: "TEMOSOUND — Smart Hardware & Wireless Audio",
-    subtitle: "Concept to Working Prototype",
+    id: "deck-01-cover",
+    slideRange: "01 / 16",
+    badge: "Flagship Product Deck · Slide 01",
+    title: "TEMOSOUND — Smart Temp & Wireless Audio",
+    subtitle: "Product Presentation Cover",
     description:
-      "My biggest independent build so far—combining hardware prototype fabrication, mobile UI/UX design, brand visuals, and AI-assisted motion storytelling into one complete product ecosystem.",
+      "An advanced temperature monitoring unit engineered with wireless voice announcement capabilities—built independently from physical hardware prototype to companion mobile application.",
     bullets: [
-      "Portable digital temperature & humidity monitoring unit with live LCD readout",
-      "Wireless voice & text announcement system controlled via companion mobile app",
-      "Built independently from concept & graphic branding to working prototype",
+      "Real-time LCD temperature (29°C) and humidity (92%) display module",
+      "Integrated wireless voice announcement & emergency siren speaker system",
+      "Unified hardware enclosure, custom branding, and mobile UI ecosystem",
     ],
     mediaType: "image",
-    mediaSrc: "./assets/temosound-ppt/image22.png",
-    galleryImages: [
-      "./assets/temosound-ppt/image22.png",
-      "./assets/temosound-ppt/image23.png",
-      "./assets/temosound-ppt/image30.png",
-      "./assets/temosound-ppt/image33.jpeg",
-      "./assets/temosound-ppt/image35.jpeg",
-    ],
+    mediaSrc: "./assets/temosound-deck/image1.png",
+    slideLayout: "cover",
   },
   {
-    id: "hardware-reveal",
-    slideRange: "02 / 08",
-    badge: "3D Motion Showcase · Video 01",
-    title: "Acoustic Wave & Hardware Reveal",
-    subtitle: "Visual Motion Presentation",
+    id: "deck-02-lcd-video",
+    slideRange: "02 / 16",
+    badge: "Hardware Diagnostics · Video 01",
+    title: "Onboard Sensor & LCD Telemetry Pulse",
+    subtitle: "Live Unit Demonstration",
     description:
-      "An AI-assisted product reveal sequence highlighting the physical Temosound enclosure, onboard speaker grille, dual control switches, and acoustic wave identity.",
+      "Close-up product sequence showcasing the physical Temosound faceplate, backlit green LCD sensor readout, tactile Speaker/Temp rocker switches, and onboard speaker grille.",
     bullets: [
-      "Real-time Humidity (92%) and Temperature (29°C) display on backlit LCD",
-      "Custom branded faceplate & protective dual-switch hardware layout",
-      "Animated acoustic wave visualization for presentation storytelling",
-    ],
-    mediaType: "video",
-    mediaSrc: "./assets/temosound-ppt/VAHEa77T8Ho.mp4",
-    posterSrc: "./assets/temosound-ppt/image26.jpeg",
-  },
-  {
-    id: "smart-monitoring",
-    slideRange: "03 / 08",
-    badge: "Telemetry & App Sync",
-    title: "Smart Temperature Monitoring",
-    subtitle: "Real-Time Tracking & Instant Alerts",
-    description:
-      "Continuous environmental tracking paired with a distraction-free Bluetooth companion app for instant readings and threshold notifications.",
-    bullets: [
-      "01 · Real-Time Temperature Tracking with accurate live sensor updates",
-      "02 · Smart App Integration for wireless monitoring & control",
-      "03 · Live Status Indicators directly on device & mobile interface",
-      "04 · Instant Alerts & Notifications for sudden temperature spikes",
-    ],
-    mediaType: "image",
-    mediaSrc: "./assets/temosound-ppt/image30.png",
-    galleryImages: [
-      "./assets/temosound-ppt/image30.png",
-      "./assets/temosound-ppt/image29.jpeg",
-    ],
-  },
-  {
-    id: "live-alert-video",
-    slideRange: "04 / 08",
-    badge: "App Telemetry · Video 02",
-    title: "Mobile App & Server-Room Alert Demo",
-    subtitle: "Live Wireless Monitoring Scenario",
-    description:
-      "Demonstrating how the Temosound app catches high-temperature spikes (78°C / 96% humidity) remotely so teams can respond immediately.",
-    bullets: [
-      "Instant Bluetooth pairing state and color-coded status cards",
-      "Clear high-contrast typography designed for rapid readability",
-      "Supports continuous indoor & critical-zone monitoring",
-    ],
-    mediaType: "video",
-    mediaSrc: "./assets/temosound-ppt/VAHEaz7e_ac.mp4",
-    posterSrc: "./assets/temosound-ppt/image31.jpeg",
-  },
-  {
-    id: "lcd-diagnostics",
-    slideRange: "05 / 08",
-    badge: "Hardware Diagnostics · Video 03",
-    title: "Onboard Sensor & LCD Core Pulse",
-    subtitle: "Precision Sensor Feedback",
-    description:
-      "Close-up motion sequence showcasing the microcontroller-driven LCD telemetry module and DHT sensor array.",
-    bullets: [
-      "Direct hardware readout even without a phone nearby",
-      "Dedicated toggle switches for independent Speaker and Temp modes",
-      "Compact, portable white chassis designed for classrooms, labs & halls",
+      "Direct standalone readout even without a smartphone connected",
+      "Dual hardware switches for independent Speaker and Temperature modes",
+      "Portable white cabinet tailored for labs, classrooms, and storage rooms",
     ],
     mediaType: "video",
     mediaSrc: "./assets/temosound-ppt/VAHEaxhV0jg.mp4",
-    posterSrc: "./assets/temosound-ppt/image32.jpeg",
+    posterSrc: "./assets/temosound-deck/image4.jpeg",
   },
   {
-    id: "wireless-mic",
-    slideRange: "06 / 08",
-    badge: "Wireless Audio & Sirens · Video 04",
-    title: "Wireless Mic, Music & 1000+ Emergency Sirens",
-    subtitle: "All-in-One Announcement System",
+    id: "deck-03-what-is",
+    slideRange: "03 / 16",
+    badge: "System Architecture · Slide 03",
+    title: "What is TEMOSOUND?",
+    subtitle: "All-in-One Temp Monitor + Wireless Mic",
     description:
-      "Turn any smartphone into a wireless microphone through the Temosound speaker—plus stream YouTube audio or trigger 1000+ emergency siren tones on demand.",
+      "TEMOSOUND is a connected temperature device with companion mobile app support, a built-in wireless microphone mode (no extra mic needed), standard speaker playback, and 1000+ emergency siren alerts.",
     bullets: [
-      "Zero external microphone hardware needed—speak directly via the app",
-      "Functions as a full wireless speaker with YouTube music playback",
-      "Built-in library of 1000+ emergency siren tones for instant alerts",
+      "Speak directly through the mobile app using the built-in wireless mic feature",
+      "Operates seamlessly as both a regular speaker and emergency announcer",
+      "Instant access to 1000+ emergency siren sounds during urgent alerts",
+    ],
+    mediaType: "image",
+    mediaSrc: "./assets/temosound-deck/image7.png",
+    slideLayout: "what-is",
+  },
+  {
+    id: "deck-04-wave-video",
+    slideRange: "04 / 16",
+    badge: "3D Motion Reveal · Video 02",
+    title: "Acoustic Wave & Hardware Reveal",
+    subtitle: "AI-Assisted Product Showcase",
+    description:
+      "Animated acoustic wave motion sequence highlighting the Temosound hardware enclosure, branded badge seal, and sound-projection speaker array.",
+    bullets: [
+      "Combines physical prototype photography with dynamic soundwave motion",
+      "Highlights real-time sensor placement and ventilated acoustic grille",
+      "Designed for high-impact flagship product storytelling",
+    ],
+    mediaType: "video",
+    mediaSrc: "./assets/temosound-ppt/VAHEa77T8Ho.mp4",
+    posterSrc: "./assets/temosound-deck/image8.jpeg",
+  },
+  {
+    id: "deck-05-app-features",
+    slideRange: "05 / 16",
+    badge: "Companion Mobile App · Slide 05",
+    title: "Apps & Remote Control Features",
+    subtitle: "Smart App Ecosystem Overview",
+    description:
+      "Temosound unites temperature sensing, companion app telemetry, and wireless announcements—helping users monitor live readings, get alerts, and broadcast communications remotely.",
+    bullets: [
+      "Branded dark splash experience introducing Temosound mobile controls",
+      "Unified wireless gateway linking hardware switches with Android screens",
+      "Fast remote monitoring and multi-mode audio triggering from one place",
+    ],
+    mediaType: "image",
+    mediaSrc: "./assets/temosound-deck/image9.jpeg",
+    slideLayout: "apps-features",
+  },
+  {
+    id: "deck-06-alert-video",
+    slideRange: "06 / 16",
+    badge: "Server-Room Telemetry · Video 03",
+    title: "Live Thermal Alert & App Sync Demo",
+    subtitle: "Critical Threshold Scenario",
+    description:
+      "Motion demonstration showing the Temosound app catching sudden high-temperature (78°C) and humidity (96%) spikes in a server room for immediate operator response.",
+    bullets: [
+      "Live Bluetooth connection indicator paired with color-coded telemetry cards",
+      "High-contrast typographic readout built for quick emergency scanning",
+      "Protects critical server racks and sensitive storage zones continuously",
+    ],
+    mediaType: "video",
+    mediaSrc: "./assets/temosound-ppt/VAHEaz7e_ac.mp4",
+    posterSrc: "./assets/temosound-deck/image10.jpeg",
+  },
+  {
+    id: "deck-07-temp-monitoring",
+    slideRange: "07 / 16",
+    badge: "Core Feature 01–04 · Slide 07",
+    title: "Smart Temperature Monitoring",
+    subtitle: "Disconnected & Connected Live UI",
+    description:
+      "Four coordinated monitoring capabilities—Real-Time Tracking, Smart App Integration, Instant Alerts, and Live Status Indicators—shown across Disconnected (00) and Connected (29°C / 84%) app states.",
+    bullets: [
+      "01 · Real-Time Temperature Tracking with continuous sensor refresh",
+      "02 · Smart App Integration for wireless monitoring & timestamped logs",
+      "03 · Instant Alerts & Notifications on sudden temperature changes",
+      "04 · Clear Connected (29°C / 84% RH) vs Disconnected visual states",
+    ],
+    mediaType: "image",
+    mediaSrc: "./assets/temosound-deck/image14.png",
+    galleryImages: [
+      "./assets/temosound-deck/image13.jpeg",
+      "./assets/temosound-deck/image14.png",
+    ],
+    slideLayout: "smart-temp",
+  },
+  {
+    id: "deck-08-mic-video",
+    slideRange: "08 / 16",
+    badge: "Wireless Broadcast · Video 04",
+    title: "Office Wireless Voice & Speaker Demo",
+    subtitle: "Live Communication Workflow",
+    description:
+      "Workplace scenario illustrating seamless smartphone-to-speaker voice broadcasting without external wired microphone setup.",
+    bullets: [
+      "Instant wireless announcement workflow right from a manager's phone",
+      "Clean, reliable audio routing for halls, offices, and institutions",
+      "Demonstrates practical day-to-day usefulness beyond lab monitoring",
     ],
     mediaType: "video",
     mediaSrc: "./assets/temosound-ppt/VAHEa6V4JoQ.mp4",
-    posterSrc: "./assets/temosound-ppt/image34.jpeg",
-    galleryImages: ["./assets/temosound-ppt/image33.jpeg"],
+    posterSrc: "./assets/temosound-deck/image15.jpeg",
   },
   {
-    id: "text-to-announce",
-    slideRange: "07 / 08",
-    badge: "Real-Time Speech Broadcast",
-    title: "Text-to-Announce Smart Interface",
-    subtitle: "Type Once, Broadcast Instantly",
+    id: "deck-09-wireless-mic",
+    slideRange: "09 / 16",
+    badge: "Wireless Audio · Slide 09",
+    title: "Wireless Mic, Music & 1000+ Emergency Sirens",
+    subtitle: "Multi-Mode Acoustic System",
     description:
-      "Convert typed or preset text messages into clear, real-time spoken announcements wirelessly through the Temosound speaker unit.",
+      "Turn any smartphone into a live microphone routed directly through the Temosound speaker, stream YouTube music like a full wireless speaker, or fire 1000+ emergency siren tones on demand.",
     bullets: [
-      "Quick-select announcement presets for offices, schools & events",
-      "Supports multilingual messaging including English & Hindi prompts",
-      "Bluetooth safety guardrails ensure reliable connected playback",
+      "Dedicated mobile mic interface with one-tap live ON/OFF toggle control",
+      "Dual capability: direct voice broadcast or regular wireless music speaker",
+      "Massive 1000+ emergency siren library for rapid crisis preparedness",
     ],
     mediaType: "image",
-    mediaSrc: "./assets/temosound-ppt/image35.jpeg",
-    galleryImages: [
-      "./assets/temosound-ppt/image35.jpeg",
-      "./assets/temosound-ppt/image36.png",
-    ],
+    mediaSrc: "./assets/temosound-deck/image16.jpeg",
+    slideLayout: "wireless-mic",
   },
   {
-    id: "ai-vision",
-    slideRange: "08 / 08",
-    badge: "Future Vision · Video 05",
-    title: "Beyond Sound Into Intelligence",
-    subtitle: "Temosound AI Roadmap",
+    id: "deck-10-sound-library",
+    slideRange: "10 / 16",
+    badge: "More Features · Slide 10",
+    title: "Application Features — Sound Library",
+    subtitle: "Searchable Audio & Feature Hub",
     description:
-      "Expanding Temosound from smart hardware into an AI-assisted ambient intelligence platform with predictive thermal alerts and unified 3D web/app experiences.",
+      "Temosound includes a built-in sound library integration alongside quick access to Text-to-Announce, YouTube playback, and developer project modules so teams can pick and trigger clean audio fast.",
     bullets: [
-      "Next-gen AI insight layer for proactive heat & environment alerts",
-      "Paired with the custom 12-screen App UI/UX Kit & 3D Web Concept",
-      "Cohesive visual identity spanning hardware, mobile app, and web",
+      "01 · Built-in Freesound-powered library to preview and trigger sound clips",
+      "Dedicated hub linking Sound Library, Text-to-Announce, and YouTube tools",
+      "Quick access cards for Developer Profile, Project Details, and Galleries",
+    ],
+    mediaType: "image",
+    mediaSrc: "./assets/temosound-deck/image18.jpeg",
+    galleryImages: [
+      "./assets/temosound-deck/image17.jpeg",
+      "./assets/temosound-deck/image18.jpeg",
+      "./assets/temosound-deck/image19.jpeg",
+    ],
+    slideLayout: "sound-library",
+  },
+  {
+    id: "deck-11-use-cases",
+    slideRange: "11 / 16",
+    badge: "Industry Applications · Slide 11",
+    title: "Critical Environments & Use Cases",
+    subtitle: "8 High-Sensitivity Sectors",
+    description:
+      "Engineered for mission-critical spaces—Laboratories, Server Rooms, Clean Rooms, Greenhouses, Warehouses, Seed Storage, Pharmaceuticals, and Blood Banks—combining thermal safety with instant audio alerts.",
+    bullets: [
+      "Laboratories, Clean Rooms, & Pharmaceuticals needing tight thermal stability",
+      "Server Rooms, Blood Banks, & Seed Storage requiring immediate spike alerts",
+      "Warehouses & Greenhouses combining environment tracking with PA voice",
+    ],
+    mediaType: "image",
+    mediaSrc: "./assets/temosound-deck/image20.png",
+    slideLayout: "use-cases",
+  },
+  {
+    id: "deck-12-text-announce",
+    slideRange: "12 / 16",
+    badge: "Speech Synthesis · Slide 12",
+    title: "Text-to-Announcement Feature",
+    subtitle: "Type Message, Broadcast Wirelessly",
+    description:
+      "Converts typed or pre-saved messages into crisp wireless voice announcements in real time—complete with Bluetooth safety checks and English + Hindi announcement support.",
+    bullets: [
+      "Instant ANNOUNCE trigger button with live typed message composer",
+      "Supports bilingual messaging (English & Hindi scripts) cleanly",
+      "Built-in Bluetooth connection notice prevents disconnected playback errors",
+    ],
+    mediaType: "image",
+    mediaSrc: "./assets/temosound-deck/image21.jpeg",
+    slideLayout: "text-announce",
+  },
+  {
+    id: "deck-13-earlier-ui",
+    slideRange: "13 / 16",
+    badge: "UI Evolution · Slide 13",
+    title: "Earlier App Interface Portfolio",
+    subtitle: "6-Screen Mobile Design Breakdown",
+    description:
+      "A complete look at the earlier Temosound Android interface family—crafted with clear color hierarchy and direct action buttons for thermal cards, wireless mic control, and developer attribution.",
+    bullets: [
+      "Digital Temperature Monitor & Speaker quick-launch color cards",
+      "Integrated Voice Mic, Sound Library, Text-to-Announce & About screens",
+      "Functional, user-first layout built for reliable daily hardware control",
+    ],
+    mediaType: "image",
+    mediaSrc: "./assets/temosound-deck/image24.jpeg",
+    galleryImages: [
+      "./assets/temosound-deck/image17.jpeg",
+      "./assets/temosound-deck/image16.jpeg",
+      "./assets/temosound-deck/image24.jpeg",
+      "./assets/temosound-deck/image9.jpeg",
+      "./assets/temosound-deck/image25.jpeg",
+      "./assets/temosound-deck/image19.jpeg",
+    ],
+    slideLayout: "earlier-ui",
+  },
+  {
+    id: "deck-14-new-update",
+    slideRange: "14 / 16",
+    badge: "Next Generation · Slide 14",
+    title: "New Update — Beyond Sound Into Intelligence",
+    subtitle: "AI Upgrade Announcement",
+    description:
+      "Introducing the next evolution of Temosound: moving from manual monitoring and broadcast into proactive AI-assisted environmental & acoustic intelligence.",
+    bullets: [
+      "Bridges physical Temosound hardware with smart AI diagnostic workflows",
+      "Refreshed futuristic brand badge combining Acoustic Core & Ai mark",
+      "Foundation for automated thermal warnings & smart announcement routing",
+    ],
+    mediaType: "image",
+    mediaSrc: "./assets/temosound-deck/image26.jpg",
+    slideLayout: "ai-update",
+  },
+  {
+    id: "deck-15-ai-video",
+    slideRange: "15 / 16",
+    badge: "Future Motion · Video 05",
+    title: "Temosound AI Intelligence Motion",
+    subtitle: "Generative Futuristic Sequence",
+    description:
+      "Futuristic AI motion sequence visualizing soundwaves merging into intelligent neural telemetry streams for next-gen Temosound connected ecosystems.",
+    bullets: [
+      "High-contrast cyber-acoustic wave visualization & particle tunnel",
+      "Represents predictive anomaly detection before hardware thresholds trip",
+      "Synchronized with upcoming Temosound AI web & mobile kits",
     ],
     mediaType: "video",
     mediaSrc: "./assets/temosound-ppt/VAHEa6OfFjs.mp4",
-    posterSrc: "./assets/temosound-ppt/image40.jpeg",
-    galleryImages: [
-      "./assets/temosound-ppt/image38.png",
-      "./assets/temosound-ppt/image39.png",
+    posterSrc: "./assets/temosound-deck/image28.jpeg",
+  },
+  {
+    id: "deck-16-vision-2027",
+    slideRange: "16 / 16",
+    badge: "Closing Roadmap · Slide 16",
+    title: "TEMOSOUND Ai Vision 2027",
+    subtitle: "Product Roadmap Finale",
+    description:
+      "The 2027 vision card bringing together Temosound hardware, AI intelligence, mobile UI/UX kits, and interactive 3D web experiences under one unified brand identity.",
+    bullets: [
+      "Cohesive product ecosystem spanning Hardware, Android App, and 3D Web",
+      "Ready to expand with modular smart sensors and AI voice features",
+      "Explorable live inside my Work & Creative Builds UI/UX Showcase below",
     ],
+    mediaType: "image",
+    mediaSrc: "./assets/temosound-deck/image29.jpg",
+    slideLayout: "vision-2027",
   },
 ];
 

@@ -16,6 +16,7 @@ import {
 import { type TemoSoundChapter } from "../data/portfolioData";
 import { usePortfolioContent } from "../hooks/usePortfolioContent";
 import { prewarmVideoChunk } from "../utils/mediaPrewarm";
+import { TemoSoundDeckStage } from "./TemoSoundDeckStage";
 
 export function TemoSound3DShowcase() {
   const { temosoundChapters } = usePortfolioContent();
@@ -226,13 +227,9 @@ export function TemoSound3DShowcase() {
                     className="h-full w-full object-contain bg-black"
                   />
                 ) : (
-                  <img
-                    key={displayImg}
-                    src={displayImg}
-                    alt={chapter.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-contain bg-[#090612] p-2 transition-transform duration-500 group-hover:scale-[1.03]"
+                  <TemoSoundDeckStage
+                    chapter={chapter}
+                    selectedGalleryImg={selectedGalleryImg}
                   />
                 )}
 
@@ -249,8 +246,22 @@ export function TemoSound3DShowcase() {
 
               {chapter.galleryImages && chapter.galleryImages.length > 1 && (
                 <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAutoPlay(false);
+                      setSelectedGalleryImg(null);
+                    }}
+                    className={`relative flex h-14 shrink-0 items-center justify-center rounded-xl border px-3 text-[11px] font-bold uppercase tracking-wider transition ${
+                      !selectedGalleryImg
+                        ? "border-cyan-400 bg-cyan-500/20 text-cyan-200 ring-2 ring-cyan-400/30"
+                        : "border-white/15 bg-white/5 text-slate-300 opacity-75 hover:opacity-100"
+                    }`}
+                  >
+                    Slide View
+                  </button>
                   {chapter.galleryImages.map((imgUrl, idx) => {
-                    const active = displayImg === imgUrl;
+                    const active = selectedGalleryImg === imgUrl;
                     return (
                       <button
                         key={imgUrl}
@@ -270,7 +281,7 @@ export function TemoSound3DShowcase() {
                           alt={`Temosound view ${idx + 1}`}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover bg-[#0b0817]"
+                          className="h-full w-full object-cover object-top bg-[#0b0817]"
                         />
                       </button>
                     );
@@ -370,7 +381,7 @@ export function TemoSound3DShowcase() {
                 >
                   <div className="flex items-center justify-between text-[10px] font-bold">
                     <span className={active ? "text-cyan-300" : "text-slate-400"}>
-                      0{idx + 1}
+                      {String(idx + 1).padStart(2, "0")}
                     </span>
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[9px] uppercase ${
@@ -415,6 +426,7 @@ export function TemoSound3DShowcase() {
                 <button
                   type="button"
                   onClick={() => setLightboxMedia(null)}
+                  aria-label="Close expanded preview"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/15"
                 >
                   <X className="h-4 w-4" />
@@ -435,11 +447,15 @@ export function TemoSound3DShowcase() {
                   className="max-h-[70dvh] w-full rounded-2xl bg-black"
                 />
               ) : (
-                <img
-                  src={lightboxMedia.src}
-                  alt={lightboxMedia.title}
-                  className="max-h-[70dvh] w-full rounded-2xl object-contain bg-[#07050f]"
-                />
+                <div className="aspect-video w-full overflow-hidden rounded-2xl border border-white/15 shadow-2xl">
+                  <TemoSoundDeckStage
+                    chapter={temosoundChapters[lightboxMedia.slideIdx] ?? chapter}
+                    selectedGalleryImg={
+                      lightboxMedia.slideIdx === activeIndex ? selectedGalleryImg : null
+                    }
+                    expanded
+                  />
+                </div>
               )}
               <div className="mt-4 flex items-center justify-between gap-3">
                 <button
