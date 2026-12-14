@@ -508,7 +508,64 @@ html[data-theme="light"] .custom-cursor-dot {
   }
 }
 
+/* Once-Only Tactile 3D Scroll Arrival for Sections & Inner Cards */
+@keyframes enter-3d-section {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 44px, -65px) rotateX(10deg) rotateY(-2.5deg) scale(0.955);
+  }
+  58% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, -6px, 14px) rotateX(-1.6deg) rotateY(1.2deg) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes enter-3d-card-right {
+  0% {
+    opacity: 0;
+    transform: perspective(1100px) translate3d(20px, 34px, -50px) rotateX(9deg) rotateY(6deg) scale(0.95);
+  }
+  62% {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(0, -4px, 10px) rotateX(-1.2deg) rotateY(-1deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+  }
+}
+
+section.section-shell[data-scroll-3d="wait"] > * {
+  opacity: 0;
+  transform: perspective(1200px) translate3d(0, 44px, -65px) rotateX(10deg) scale(0.955);
+}
+
+section.section-shell[data-scroll-3d="enter"] > * {
+  animation: enter-3d-section 0.85s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+section.section-shell[data-scroll-3d="enter"] > *:nth-child(2) {
+  animation-delay: 85ms;
+}
+
+section.section-shell[data-scroll-3d="enter"] > *:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+section.section-shell[data-scroll-3d="enter"] .glass-panel,
+section.section-shell[data-scroll-3d="enter"] .surface-stage {
+  animation: enter-3d-card-right 0.88s cubic-bezier(0.22, 1.15, 0.36, 1) 70ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  section.section-shell[data-scroll-3d="wait"] > * {
+    opacity: 1;
+    transform: none;
+  }
   .marquee-track,
   .eq-bar {
     animation: none !important;

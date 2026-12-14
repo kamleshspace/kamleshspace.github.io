@@ -72,25 +72,50 @@ export function App() {
       gsap.ticker.lagSmoothing(0);
     }
 
-    if (!isTouch && !prefersReduced) {
-      const sections = gsap.utils.toArray<HTMLElement>("section.section-shell");
+    if (!prefersReduced) {
+      const sections = Array.from(
+        document.querySelectorAll<HTMLElement>("section.section-shell")
+      );
+
       sections.forEach((sec) => {
-        gsap.fromTo(
-          sec,
-          { opacity: 0, y: 24 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.65,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: sec,
-              start: "top 90%",
-              once: true,
-            },
-          }
-        );
+        const rect = sec.getBoundingClientRect();
+        // Mark sections below the initial viewport fold to animate in 3D once on scroll entry
+        if (rect.top > window.innerHeight * 0.9) {
+          sec.dataset.scroll3d = "wait";
+        } else {
+          sec.dataset.scroll3d = "done";
+        }
       });
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const sec = entry.target as HTMLElement;
+            io.unobserve(sec);
+            if (sec.dataset.scroll3d === "done") return;
+
+            sec.dataset.scroll3d = "enter";
+            window.setTimeout(() => {
+              sec.dataset.scroll3d = "done";
+            }, 1050);
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
+      );
+
+      sections.forEach((sec) => {
+        if (sec.dataset.scroll3d === "wait") {
+          io.observe(sec);
+        }
+      });
+
+      return () => {
+        if (rafTick) gsap.ticker.remove(rafTick);
+        lenis?.destroy();
+        io.disconnect();
+        ScrollTrigger.getAll().forEach((st) => st.kill());
+      };
     }
 
     return () => {
