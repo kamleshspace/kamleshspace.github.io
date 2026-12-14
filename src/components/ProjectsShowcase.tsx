@@ -22,6 +22,7 @@ import {
   type MotionVideoProject,
 } from "../data/portfolioData";
 import { usePortfolioContent } from "../hooks/usePortfolioContent";
+import { useOverlayHistoryBack } from "../hooks/useOverlayHistoryBack";
 import { Tilt3DCard } from "./Tilt3DCard";
 import { prewarmVideoChunk } from "../utils/mediaPrewarm";
 
@@ -73,6 +74,17 @@ export function ProjectsShowcase({ onOpenAvatar }: { onOpenAvatar?: () => void }
 
   const brandKits = interactiveKits.filter((k) => k.category === "branding");
   const uiKits = interactiveKits.filter((k) => k.category === "uiux");
+
+  useOverlayHistoryBack(
+    activeVideoIndex !== null,
+    () => setActiveVideoIndex(null),
+    "motion-video-modal"
+  );
+  useOverlayHistoryBack(
+    activeKit !== null,
+    () => setActiveKit(null),
+    "interactive-kit-modal"
+  );
 
   useEffect(() => {
     const isModalOpen = activeVideoIndex !== null || activeKit !== null;

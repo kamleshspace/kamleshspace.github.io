@@ -16,6 +16,7 @@ import { OWNER } from "../data/portfolioData";
 import { StudioKS3DRoom, type StudioFocusId } from "./StudioKS3DRoom";
 import { CreativeTransformationBackdrop3D } from "./CreativeTransformation3D";
 import { getDevicePerfProfile } from "../utils/deviceTier";
+import { useOverlayHistoryBack } from "../hooks/useOverlayHistoryBack";
 
 // Reuse parsed models & textures across component mounts and refreshes
 THREE.Cache.enabled = true;
@@ -737,6 +738,12 @@ export function MotionCharacterScene({
     }, 2200);
     return () => window.clearInterval(id);
   }, [mode]);
+
+  useOverlayHistoryBack(
+    mode === "wave" && activeFocus !== null,
+    () => setActiveFocus(null),
+    "studio-photo-zoom"
+  );
 
   useEffect(() => {
     if (mode !== "wave" || !activeFocus) return;

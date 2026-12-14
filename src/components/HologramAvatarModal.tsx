@@ -19,7 +19,9 @@ import {
   type AvatarPoseName,
   AvatarThroneEnvironment,
   RiggedAvatarDirector,
+  createAvatarBodySync,
 } from "./AvatarThroneScene3D";
+import { useOverlayHistoryBack } from "../hooks/useOverlayHistoryBack";
 
 interface ChatMessage {
   id: string;
@@ -76,10 +78,14 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
   const [throneActive, setThroneActive] = useState(false);
   const [showThroneScreen, setShowThroneScreen] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [typingPulse, setTypingPulse] = useState(0);
 
   const modalRef = useRef<HTMLDivElement>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const bodySyncRef = useRef(createAvatarBodySync());
+
+  useOverlayHistoryBack(open, onClose, "kamlesh-avatar-ai");
 
   const streamTimerRef = useRef<number | null>(null);
   const speakTimerRef = useRef<number | null>(null);
@@ -269,9 +275,24 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     }
   }, [messages, open]);
 
-  // Active typing -> Talking pose; pause without sending -> Typing on Throne keyboard pose
+  // Hover on typing bar or typing -> sit upright on Throne keyboard; Send -> Reply -> Stand up with iPhone!
+  const handleTypingZoneHover = (hovering: boolean) => {
+    if (!open || isSpeaking) return;
+    if (hovering) {
+      if (summonTimerRef.current) {
+        window.clearTimeout(summonTimerRef.current);
+        summonTimerRef.current = null;
+      }
+      ensureSeatedOnThrone();
+      setPose("sitting-typing");
+    } else if (!inputValue.trim() && throneActiveRef.current) {
+      setPose("male-sitting");
+    }
+  };
+
   const handleInputChange = (val: string) => {
     setInputValue(val);
+    setTypingPulse((p) => (p + 1) % 1000);
     if (summonTimerRef.current) {
       window.clearTimeout(summonTimerRef.current);
       summonTimerRef.current = null;
@@ -284,10 +305,12 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     }
 
     if (val.trim().length > 0) {
-      setPose("sitting-talking");
+      setPose("sitting-typing");
       typingIdleTimerRef.current = window.setTimeout(() => {
-        setPose("sitting-typing");
-      }, 1350);
+        if (throneActiveRef.current && !isSpeaking) {
+          setPose("sitting-typing");
+        }
+      }, 900);
     } else if (throneActiveRef.current) {
       setPose("male-sitting");
     }
@@ -304,6 +327,10 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     if (summonTimerRef.current) {
       window.clearTimeout(summonTimerRef.current);
       summonTimerRef.current = null;
+    }
+    if (vanishTimerRef.current) {
+      window.clearTimeout(vanishTimerRef.current);
+      vanishTimerRef.current = null;
     }
 
     ensureSeatedOnThrone();
@@ -324,13 +351,13 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
     ]);
     setInputValue("");
 
-    // Brief typing lookup on keyboard -> switch to animated Talking while replying!
+    // Type query briefly on keyboard -> deliver answer seated -> stand up with iPhone in hand!
     setPose("sitting-typing");
     setIsSpeaking(true);
 
     replyLeadTimerRef.current = window.setTimeout(() => {
       setPose("sitting-talking");
-    }, 320);
+    }, 300);
 
     let cursor = 0;
     const stepSize = Math.max(8, Math.ceil(fullText.length / 26));
@@ -345,9 +372,12 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
         streamTimerRef.current = null;
         speakTimerRef.current = window.setTimeout(() => {
           setIsSpeaking(false);
-          setPose("male-sitting");
-          scheduleInactivityStandUp();
-        }, 650);
+          if (throneActiveRef.current) {
+            gameAudio.throneVanishSound();
+            setThroneActive(false);
+          }
+          setPose("standing-texting");
+        }, 1250);
       }
     }, 34);
   };
@@ -616,14 +646,17 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
                   throneActive={throneActive}
                   showScreen={showThroneScreen}
                   isTypingPose={pose === "sitting-typing"}
+                  typingPulse={typingPulse}
                   speaking={isSpeaking}
                   isLight={isLight}
+                  bodySyncRef={bodySyncRef}
                 />
                 <RiggedAvatarDirector
                   pose={pose}
                   throneActive={throneActive}
                   speaking={isSpeaking}
                   isLight={isLight}
+                  bodySyncRef={bodySyncRef}
                   onReady={() => setAvatarReady(true)}
                   onFailed={() => setAvatarFailed(true)}
                 />
@@ -689,6 +722,8 @@ export function HologramAvatarModal({ open, theme, onClose }: HologramAvatarModa
 
           <form
             onSubmit={handleSubmit}
+            onPointerEnter={() => handleTypingZoneHover(true)}
+            onPointerLeave={() => handleTypingZoneHover(false)}
             className={`flex shrink-0 items-center gap-2 border-t px-3 py-2.5 sm:px-4 ${
               isLight ? "border-slate-200 bg-slate-50/90" : "border-white/10 bg-black/35"
             }`}

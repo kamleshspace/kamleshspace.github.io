@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { type TemoSoundChapter } from "../data/portfolioData";
 import { usePortfolioContent } from "../hooks/usePortfolioContent";
+import { useOverlayHistoryBack } from "../hooks/useOverlayHistoryBack";
 import { prewarmVideoChunk } from "../utils/mediaPrewarm";
 import { TemoSoundDeckStage } from "./TemoSoundDeckStage";
 
@@ -38,6 +39,12 @@ export function TemoSound3DShowcase() {
   const displayImg = selectedGalleryImg || chapter.mediaSrc;
   const isFirst = activeIndex === 0;
   const isLast = activeIndex === temosoundChapters.length - 1;
+
+  useOverlayHistoryBack(
+    lightboxMedia !== null,
+    () => setLightboxMedia(null),
+    "temosound-lightbox"
+  );
 
   useEffect(() => {
     setSelectedGalleryImg(null);
