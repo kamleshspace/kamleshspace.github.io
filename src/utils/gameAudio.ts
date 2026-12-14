@@ -84,6 +84,27 @@ class GameSoundEngine {
       this.playTone(f, 0.2, "sawtooth", 0.04, undefined, idx * 0.12);
     });
   }
+
+  /** Powerful sci-fi hologram projector power-up + spark charge + harmonic lock */
+  hologramIgnition() {
+    const ctx = this.getCtx();
+    if (!ctx) return;
+    // Layer 1: Deep resonant projector turbine surge
+    this.playTone(58, 0.72, "sawtooth", 0.075, 195, 0);
+    this.playTone(110, 0.85, "sine", 0.11, 260, 0.04);
+    // Layer 2: Crisp energy beam shimmer & spark charge
+    this.playTone(640, 0.36, "triangle", 0.06, 1480, 0.14);
+    this.playTone(980, 0.28, "sine", 0.055, 2120, 0.32);
+    // Layer 3: Futuristic chord lock-in as pieces solidify
+    this.playTone(329.63, 0.48, "triangle", 0.07, undefined, 0.58);
+    this.playTone(440.0, 0.55, "sine", 0.085, undefined, 0.68);
+    this.playTone(659.25, 0.75, "sine", 0.08, undefined, 0.78);
+  }
+
+  /** Clean soft power-down whoosh when returning to portfolio */
+  hologramShutdown() {
+    this.playTone(520, 0.24, "sine", 0.07, 130, 0);
+  }
 }
 
 export const gameAudio = new GameSoundEngine();

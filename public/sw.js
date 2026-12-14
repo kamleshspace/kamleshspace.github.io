@@ -1,4 +1,4 @@
-const CACHE_NAME = "ks-portfolio-assets-v13";
+const CACHE_NAME = "ks-portfolio-assets-v14";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

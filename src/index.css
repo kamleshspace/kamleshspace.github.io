@@ -523,6 +523,29 @@ html[data-theme="light"] .custom-cursor-dot {
   animation: eq-bar 1.15s ease-in-out infinite;
 }
 
+@keyframes holo-ignition-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  18% {
+    opacity: 0.98;
+    transform: scale(1.06);
+  }
+  52% {
+    opacity: 0.45;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+.holo-ignition-flare {
+  animation: holo-ignition-flash 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @keyframes wiggle {
   0%, 100% {
     transform: translateX(0);

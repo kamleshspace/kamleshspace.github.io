@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -18,6 +18,7 @@ import { ContactSection } from "./components/ContactSection";
 import { ScrollStoryMeshBackdrop } from "./components/ScrollStoryMeshBackdrop";
 import { PortfolioContentProvider } from "./hooks/usePortfolioContent";
 import { getDevicePerfProfile } from "./utils/deviceTier";
+import { gameAudio } from "./utils/gameAudio";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,6 +32,25 @@ export function App() {
   const [avatarOpen, setAvatarOpen] = useState(false);
   // Always open in Dark Mode by default; user can switch to Light Mode anytime via toggle
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const lenisRef = useRef<Lenis | null>(null);
+
+  const handleOpenAvatar = () => {
+    gameAudio.hologramIgnition();
+    setAvatarOpen(true);
+  };
+
+  const handleCloseAvatar = () => {
+    gameAudio.hologramShutdown();
+    setAvatarOpen(false);
+  };
+
+  useEffect(() => {
+    if (avatarOpen) {
+      lenisRef.current?.stop();
+    } else {
+      lenisRef.current?.start();
+    }
+  }, [avatarOpen]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -68,6 +88,7 @@ export function App() {
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
+      lenisRef.current = lenis;
 
       lenis.on("scroll", ScrollTrigger.update);
       rafTick = (time: number) => {
@@ -121,6 +142,7 @@ export function App() {
       return () => {
         timers.forEach((t) => window.clearTimeout(t));
         if (rafTick) gsap.ticker.remove(rafTick);
+        lenisRef.current = null;
         lenis?.destroy();
         io.disconnect();
         ScrollTrigger.getAll().forEach((st) => st.kill());
@@ -129,6 +151,7 @@ export function App() {
 
     return () => {
       if (rafTick) gsap.ticker.remove(rafTick);
+      lenisRef.current = null;
       lenis?.destroy();
       ScrollTrigger.getAll().forEach((st) => st.kill());
     };
@@ -150,11 +173,11 @@ export function App() {
           <HeroSection
             onCharacterLoaded={() => setCharacterReady(true)}
             onCharacterProgress={setLoadProgress}
-            onOpenAvatar={() => setAvatarOpen(true)}
+            onOpenAvatar={handleOpenAvatar}
           />
           <WhatIDoSection />
           <TemoSound3DShowcase />
-          <ProjectsShowcase onOpenAvatar={() => setAvatarOpen(true)} />
+          <ProjectsShowcase onOpenAvatar={handleOpenAvatar} />
           <ExperienceSection />
           <TechStack3D />
           <CreativeLab3D />
@@ -165,7 +188,11 @@ export function App() {
 
         <Suspense fallback={null}>
           {avatarOpen && (
-            <HologramAvatarModal open={avatarOpen} onClose={() => setAvatarOpen(false)} />
+            <HologramAvatarModal
+              open={avatarOpen}
+              theme={theme}
+              onClose={handleCloseAvatar}
+            />
           )}
         </Suspense>
       </div>
