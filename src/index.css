@@ -129,33 +129,60 @@ html[data-theme="light"] .grid-overlay {
     linear-gradient(to bottom, rgba(124, 58, 237, 0.07) 1px, transparent 1px);
 }
 
-/* Gradient text */
+/* Gradient text — high-contrast luminous shades so headings never blend into 3D backdrop */
 .text-gradient {
-  background: linear-gradient(120deg, #ffffff 10%, #c481ff 50%, #38bdf8 95%);
+  background: linear-gradient(120deg, #ffffff 10%, #fde68a 48%, #67e8f9 95%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 html[data-theme="light"] .text-gradient {
-  background: linear-gradient(120deg, #2e1065 5%, #7c3aed 55%, #0284c7 95%);
+  background: linear-gradient(120deg, #1e0a4c 5%, #6d28d9 52%, #0369a1 95%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .text-gradient-warm {
-  background: linear-gradient(120deg, #f59e0b 0%, #c481ff 55%, #38bdf8 100%);
+  background: linear-gradient(120deg, #fde68a 0%, #f59e0b 45%, #67e8f9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 html[data-theme="light"] .text-gradient-warm {
-  background: linear-gradient(120deg, #d97706 0%, #7c3aed 58%, #0284c7 100%);
+  background: linear-gradient(120deg, #b45309 0%, #6d28d9 55%, #0369a1 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Crisp readability contrast halo for all section headings over 3D scroll mesh */
+section.section-shell h2,
+section.section-shell h3 {
+  position: relative;
+  text-shadow: 0 2px 18px rgba(7, 5, 15, 0.9), 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+section.section-shell h2 .text-gradient,
+section.section-shell h2 .text-gradient-warm,
+section.section-shell h3 .text-gradient,
+section.section-shell h3 .text-gradient-warm {
+  text-shadow: none;
+  filter: drop-shadow(0 3px 16px rgba(7, 5, 15, 0.95)) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+}
+
+html[data-theme="light"] section.section-shell h2,
+html[data-theme="light"] section.section-shell h3 {
+  text-shadow: 0 2px 14px rgba(246, 242, 255, 0.96), 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+html[data-theme="light"] section.section-shell h2 .text-gradient,
+html[data-theme="light"] section.section-shell h2 .text-gradient-warm,
+html[data-theme="light"] section.section-shell h3 .text-gradient,
+html[data-theme="light"] section.section-shell h3 .text-gradient-warm {
+  filter: drop-shadow(0 2px 12px rgba(246, 242, 255, 0.95));
 }
 
 /* Semantic Theme Surfaces */
@@ -561,8 +588,38 @@ section.section-shell[data-scroll-3d="enter"] .surface-stage {
   animation: enter-3d-card-right 0.88s cubic-bezier(0.22, 1.15, 0.36, 1) 70ms both;
 }
 
+/* Professional Once-Only 3D Heading Flip Entrance (h2 & h3 across all sections) */
+@keyframes heading-3d-flip {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateX(-86deg) rotateY(-6deg) translate3d(0, 18px, -28px) scale(0.95);
+  }
+  56% {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(15deg) rotateY(3deg) translate3d(0, -3px, 12px) scale(1.018);
+  }
+  82% {
+    transform: perspective(1000px) rotateX(-4deg) rotateY(-1deg) translate3d(0, 1px, 0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+section.section-shell [data-heading-3d="wait"] {
+  opacity: 0;
+  transform: perspective(1000px) rotateX(-86deg) translate3d(0, 18px, -28px);
+}
+
+section.section-shell [data-heading-3d="flip"] {
+  transform-origin: center center;
+  animation: heading-3d-flip 0.85s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  section.section-shell[data-scroll-3d="wait"] > * {
+  section.section-shell[data-scroll-3d="wait"] > *,
+  section.section-shell [data-heading-3d="wait"] {
     opacity: 1;
     transform: none;
   }

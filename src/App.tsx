@@ -77,6 +77,10 @@ export function App() {
         document.querySelectorAll<HTMLElement>("section.section-shell")
       );
 
+      const headings = Array.from(
+        document.querySelectorAll<HTMLElement>("section.section-shell h2, section.section-shell h3")
+      );
+
       sections.forEach((sec) => {
         const rect = sec.getBoundingClientRect();
         // Mark sections below the initial viewport fold to animate in 3D once on scroll entry
@@ -84,6 +88,15 @@ export function App() {
           sec.dataset.scroll3d = "wait";
         } else {
           sec.dataset.scroll3d = "done";
+        }
+      });
+
+      headings.forEach((hd) => {
+        const rect = hd.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.92) {
+          hd.dataset.heading3d = "wait";
+        } else {
+          hd.dataset.heading3d = "done";
         }
       });
 
@@ -104,9 +117,32 @@ export function App() {
         { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
       );
 
+      const headingIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const hd = entry.target as HTMLElement;
+            headingIo.unobserve(hd);
+            if (hd.dataset.heading3d === "done") return;
+
+            hd.dataset.heading3d = "flip";
+            window.setTimeout(() => {
+              hd.dataset.heading3d = "done";
+            }, 920);
+          });
+        },
+        { threshold: 0.15, rootMargin: "0px 0px -4% 0px" }
+      );
+
       sections.forEach((sec) => {
         if (sec.dataset.scroll3d === "wait") {
           io.observe(sec);
+        }
+      });
+
+      headings.forEach((hd) => {
+        if (hd.dataset.heading3d === "wait") {
+          headingIo.observe(hd);
         }
       });
 
@@ -114,6 +150,7 @@ export function App() {
         if (rafTick) gsap.ticker.remove(rafTick);
         lenis?.destroy();
         io.disconnect();
+        headingIo.disconnect();
         ScrollTrigger.getAll().forEach((st) => st.kill());
       };
     }

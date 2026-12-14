@@ -173,7 +173,7 @@ export function ScrollStoryMeshBackdrop({ theme }: ScrollStoryMeshBackdropProps)
         const cAmber = isDark ? "245, 158, 11" : "180, 83, 9";
 
         ctx.save();
-        ctx.globalAlpha = revealAlpha * (isDark ? 0.72 : 0.56);
+        ctx.globalAlpha = revealAlpha * (isDark ? 0.52 : 0.42);
 
         // =========================================================================
         // A. 3D PERSPECTIVE FLOOR & CEILING CORRIDOR (Starts below Hero model feet!)
