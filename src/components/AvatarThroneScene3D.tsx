@@ -1165,8 +1165,8 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
       // Real Palm-Locked Grip + Pocket-Out & Back-In-Pocket Physics State Machine
       if (phoneGroupRef.current && bodySyncRef.current.valid) {
         const hips = bodySyncRef.current.hipsPos;
-        // Right thigh pocket rim position relative to torso facing camera
-        const pocketPos = new THREE.Vector3(hips.x - 0.17, hips.y - 0.12, hips.z + 0.04);
+        // Right trouser pocket rim cleanly tucked against hip/thigh
+        const pocketPos = new THREE.Vector3(hips.x - 0.16, hips.y - 0.14, hips.z + 0.03);
 
         const rPalm = new THREE.Vector3();
         const lPalm = new THREE.Vector3();
@@ -1182,59 +1182,90 @@ gl_FragColor.rgb += uHoloTint * (aura + beamBand);
         }
 
         const palmDist = rPalm.distanceTo(lPalm);
-        // Smooth blend from right-hand pocket pull into tight two-hand grip inside cupped fingers
-        const cupFactor = 1 - THREE.MathUtils.smoothstep(palmDist, 0.14, 0.29);
+        const cupFactor = 1 - THREE.MathUtils.smoothstep(palmDist, 0.12, 0.28);
 
-        const rightPalmHold = new THREE.Vector3(rPalm.x + 0.008, rPalm.y + 0.025, rPalm.z + 0.015);
+        // Position phone IN the palm plane between fingers & thumbs (not floating forward!)
+        const rightPalmHold = new THREE.Vector3(rPalm.x + 0.012, rPalm.y + 0.018, rPalm.z + 0.004);
         const cuppedGripHold = new THREE.Vector3(
-          (lPalm.x + rPalm.x) * 0.5 + 0.004,
-          (lPalm.y + rPalm.y) * 0.5 + 0.024,
-          (lPalm.z + rPalm.z) * 0.5 + 0.016
+          (lPalm.x + rPalm.x) * 0.5 + 0.002,
+          (lPalm.y + rPalm.y) * 0.5 + 0.018,
+          (lPalm.z + rPalm.z) * 0.5 + 0.005
         );
         const handTarget = rightPalmHold.lerp(cuppedGripHold, cupFactor);
 
+        // Match natural human left-to-right hand azimuth dynamically
+        const handYaw = THREE.MathUtils.clamp(
+          Math.atan2(rPalm.z - lPalm.z, lPalm.x - rPalm.x) * 0.45 - 0.16,
+          -0.36,
+          0.18
+        );
+
+        const clipTime = activeAct ? activeAct.time % Math.max(activeAct.getClip().duration, 1) : 0;
         const pMode = phoneModeRef.current;
-        if (pMode === "drawing") {
-          phoneGroupRef.current.visible = true;
-          phoneAnimTRef.current = Math.min(1, phoneAnimTRef.current + dt / 0.55);
-          const ease = 1 - Math.pow(1 - phoneAnimTRef.current, 3);
-          const cur = new THREE.Vector3().lerpVectors(pocketPos, handTarget, ease);
-          cur.z += Math.sin(ease * Math.PI) * 0.06; // subtle forward arc clearing jacket hip
-          phoneGroupRef.current.position.copy(cur);
-          phoneGroupRef.current.scale.setScalar((0.22 + ease * 0.78) * baseScale);
-          phoneGroupRef.current.rotation.set(
-            THREE.MathUtils.lerp(0.12, 0.28, ease),
-            THREE.MathUtils.lerp(0.05, -0.18, ease),
-            THREE.MathUtils.lerp(-0.18, 0.04, ease)
-          );
-          lastPhoneWorldPosRef.current.copy(cur);
-          if (phoneAnimTRef.current >= 1) phoneModeRef.current = "held";
-        } else if (pMode === "held") {
-          phoneGroupRef.current.visible = true;
-          phoneGroupRef.current.position.lerp(handTarget, 0.45);
-          phoneGroupRef.current.scale.setScalar(baseScale);
-          phoneGroupRef.current.rotation.set(
-            THREE.MathUtils.lerp(0.55, 0.27, cupFactor),
-            -0.18 * cupFactor,
-            0.05 * cupFactor
-          );
-          lastPhoneWorldPosRef.current.copy(phoneGroupRef.current.position);
+
+        if (pMode === "drawing" || pMode === "held") {
+          // Track exact Mixamo clip cycle: hidden inside pocket (0..0.8s & 22.1..23.5s), pulling out (0.8..1.6s), putting back (20.8..22.1s)
+          const handLift = Math.max(rPalm.y, lPalm.y) - pocketPos.y;
+
+          if (clipTime < 0.78 || clipTime > 22.15 || handLift < 0.03) {
+            // Completely inside pocket -> invisible!
+            phoneGroupRef.current.visible = false;
+            lastPhoneWorldPosRef.current.copy(pocketPos);
+          } else if (clipTime < 1.55) {
+            // Pulling cleanly out of right pocket into hand
+            const drawFrac = THREE.MathUtils.smoothstep(clipTime, 0.78, 1.55);
+            const cur = new THREE.Vector3().lerpVectors(pocketPos, handTarget, drawFrac);
+            phoneGroupRef.current.visible = true;
+            phoneGroupRef.current.position.copy(cur);
+            phoneGroupRef.current.scale.setScalar((0.18 + drawFrac * 0.82) * baseScale);
+            phoneGroupRef.current.rotation.set(
+              THREE.MathUtils.lerp(0.1, 0.48, drawFrac),
+              handYaw * drawFrac,
+              THREE.MathUtils.lerp(-0.18, 0.04, drawFrac)
+            );
+            lastPhoneWorldPosRef.current.copy(cur);
+          } else if (clipTime >= 20.8) {
+            // Putting phone cleanly BACK into pocket at end of cycle
+            const putFrac = THREE.MathUtils.smoothstep(clipTime, 20.8, 22.15);
+            const cur = new THREE.Vector3().lerpVectors(handTarget, pocketPos, putFrac);
+            phoneGroupRef.current.visible = putFrac < 0.92;
+            phoneGroupRef.current.position.copy(cur);
+            phoneGroupRef.current.scale.setScalar(Math.max(0.08, (1 - putFrac * 0.88) * baseScale));
+            phoneGroupRef.current.rotation.set(
+              THREE.MathUtils.lerp(0.48, 0.08, putFrac),
+              handYaw * (1 - putFrac),
+              THREE.MathUtils.lerp(0.04, -0.2, putFrac)
+            );
+            lastPhoneWorldPosRef.current.copy(cur);
+          } else {
+            // Actively held cleanly inside cupped hands (~30 deg ergonomic texting tilt)
+            phoneModeRef.current = "held";
+            phoneGroupRef.current.visible = true;
+            phoneGroupRef.current.position.lerp(handTarget, 0.5);
+            phoneGroupRef.current.scale.setScalar(baseScale);
+            phoneGroupRef.current.rotation.set(
+              THREE.MathUtils.lerp(0.58, 0.46, cupFactor),
+              handYaw,
+              0.04 * cupFactor
+            );
+            lastPhoneWorldPosRef.current.copy(phoneGroupRef.current.position);
+          }
         } else if (pMode === "stowing") {
-          phoneGroupRef.current.visible = true;
-          phoneAnimTRef.current = Math.min(1, phoneAnimTRef.current + dt / 0.44);
+          // Switching to Typing/Wave: briskly tuck phone into pocket & hide cleanly before hands reach keyboard!
+          phoneAnimTRef.current = Math.min(1, phoneAnimTRef.current + dt / 0.26);
           const ease = phoneAnimTRef.current * phoneAnimTRef.current;
           const cur = new THREE.Vector3().lerpVectors(
             lastPhoneWorldPosRef.current,
             pocketPos,
             ease
           );
-          cur.x -= Math.sin(ease * Math.PI) * 0.05; // graceful sweep toward right pocket
+          phoneGroupRef.current.visible = phoneAnimTRef.current < 0.88;
           phoneGroupRef.current.position.copy(cur);
-          phoneGroupRef.current.scale.setScalar(Math.max(0.05, (1 - ease * 0.85) * baseScale));
+          phoneGroupRef.current.scale.setScalar(Math.max(0.05, (1 - ease * 0.9) * baseScale));
           phoneGroupRef.current.rotation.set(
-            THREE.MathUtils.lerp(0.27, 0.06, ease),
-            THREE.MathUtils.lerp(-0.18, 0.1, ease),
-            THREE.MathUtils.lerp(0.05, -0.22, ease)
+            THREE.MathUtils.lerp(0.46, 0.05, ease),
+            handYaw * (1 - ease),
+            THREE.MathUtils.lerp(0.04, -0.22, ease)
           );
           if (phoneAnimTRef.current >= 1) {
             phoneModeRef.current = "hidden";
