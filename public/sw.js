@@ -1,4 +1,4 @@
-const CACHE_NAME = "ks-portfolio-assets-v20";
+const CACHE_NAME = "ks-portfolio-assets-v21";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -22,9 +22,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Heavy static assets (3D models, textures, images, PDFs, kits): cache-first for fast refresh & low-net resilience
+  // Heavy static assets (3D models, textures, images, audio, PDFs, kits): cache-first for low-net speed
   if (url.pathname.includes("/assets/")) {
-    // Skip partial range requests (video seeking) so browser streaming keeps working normally
     if (req.headers.get("range")) return;
 
     event.respondWith(
@@ -41,18 +40,31 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // App shell HTML: network-first with cache fallback so updates apply immediately yet refreshes work offline/low-net
+  // App shell HTML: network with 1.6s fast timeout fallback to cached shell so slow 2G/3G loads immediately
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy).catch(() => {}));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req))
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(req);
+
+        const netPromise = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => null);
+
+        if (cached) {
+          const timeoutPromise = new Promise<null>((res) => setTimeout(() => res(null), 1600));
+          const winner = await Promise.race([netPromise, timeoutPromise]);
+          return winner || cached;
+        }
+
+        const fresh = await netPromise;
+        return fresh || fetch(req);
+      })()
     );
   }
 });

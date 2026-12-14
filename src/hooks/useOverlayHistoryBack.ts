@@ -1,7 +1,15 @@
 import { useEffect, useRef } from "react";
 
 let overlaySeq = 0;
+let activeOverlayCount = 0;
+let lastOverlayExitAt = 0;
 const pendingBackTimers = new Map<string, { timer: number; token: string }>();
+
+/** Used by Home double-back guard so closing an overlay never counts toward site exit */
+export function isOverlayHistoryActive(): boolean {
+  if (typeof performance === "undefined") return activeOverlayCount > 0;
+  return activeOverlayCount > 0 || performance.now() - lastOverlayExitAt < 260;
+}
 
 /**
  * Synchronizes modal / overlay open state with browser & mobile hardware Back button history.
@@ -22,6 +30,7 @@ export function useOverlayHistoryBack(
     if (!isOpen || typeof window === "undefined") return;
 
     closedByPopRef.current = false;
+    activeOverlayCount += 1;
 
     const getCurrentToken = (): string | undefined =>
       window.history.state && typeof window.history.state === "object"
@@ -40,12 +49,15 @@ export function useOverlayHistoryBack(
 
     if (getCurrentToken() !== token) {
       try {
-        const prevState =
+        const raw =
           window.history.state && typeof window.history.state === "object"
-            ? window.history.state
+            ? { ...(window.history.state as Record<string, unknown>) }
             : {};
-        window.history.pushState({ ...prevState, ksOverlay: token }, "");
+        // Remove ksHomeGuard from overlay entry so backing out lands cleanly back on ksHomeGuard
+        delete raw.ksHomeGuard;
+        window.history.pushState({ ...raw, ksOverlay: token }, "");
       } catch {
+        activeOverlayCount = Math.max(0, activeOverlayCount - 1);
         return;
       }
     }
@@ -57,6 +69,7 @@ export function useOverlayHistoryBack(
           : undefined;
       if (activeToken !== token) {
         closedByPopRef.current = true;
+        lastOverlayExitAt = performance.now();
         onCloseRef.current();
       }
     };
@@ -65,11 +78,14 @@ export function useOverlayHistoryBack(
 
     return () => {
       window.removeEventListener("popstate", handlePopState);
+      activeOverlayCount = Math.max(0, activeOverlayCount - 1);
+      lastOverlayExitAt = performance.now();
       if (closedByPopRef.current) return;
 
       const timer = window.setTimeout(() => {
         pendingBackTimers.delete(label);
         if (getCurrentToken() === token) {
+          lastOverlayExitAt = performance.now();
           try {
             window.history.back();
           } catch {

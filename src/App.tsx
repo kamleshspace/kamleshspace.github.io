@@ -17,6 +17,7 @@ import { DynamicSections } from "./components/DynamicSections";
 import { ContactSection } from "./components/ContactSection";
 import { ScrollStoryMeshBackdrop } from "./components/ScrollStoryMeshBackdrop";
 import { PortfolioContentProvider } from "./hooks/usePortfolioContent";
+import { useDoubleBackToExit } from "./hooks/useDoubleBackToExit";
 import { getDevicePerfProfile } from "./utils/deviceTier";
 import { gameAudio } from "./utils/gameAudio";
 
@@ -30,9 +31,12 @@ export function App() {
   const [characterReady, setCharacterReady] = useState(false);
   const [loadProgress, setLoadProgress] = useState(12);
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [exitToastVisible, setExitToastVisible] = useState(false);
   // Always open in Dark Mode by default; user can switch to Light Mode anytime via toggle
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const lenisRef = useRef<Lenis | null>(null);
+
+  useDoubleBackToExit(setExitToastVisible);
 
   const handleOpenAvatar = () => {
     gameAudio.unlock();
@@ -207,6 +211,20 @@ export function App() {
             />
           )}
         </Suspense>
+
+        {exitToastVisible && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`fixed bottom-6 left-1/2 z-[320] -translate-x-1/2 whitespace-nowrap rounded-full border px-5 py-2.5 text-xs sm:text-sm font-semibold backdrop-blur-xl transition-all ${
+              theme === "light"
+                ? "border-violet-400/40 bg-white/95 text-slate-900 shadow-[0_14px_36px_rgba(109,40,217,0.22)]"
+                : "border-cyan-400/45 bg-[#0b0918]/95 text-white shadow-[0_14px_36px_rgba(0,0,0,0.65)]"
+            }`}
+          >
+            Please press back again to exit.
+          </div>
+        )}
       </div>
     </PortfolioContentProvider>
   );
